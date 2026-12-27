@@ -94,7 +94,7 @@ jobs:
           }, signature='sv')
           about = {
               ROOT: {'Identity': 'Fake Player'},
-              PLAYER: {'PlaybackStatus': 'Playing', 'Position': dbus.Int64(5000000), 'Metadata': song},
+              PLAYER: {'PlaybackStatus': 'Playing', 'CanPlay': True, 'Position': dbus.Int64(5000000), 'Metadata': song},
           }
 
           class Player(dbus.service.Object):
