@@ -1,22 +1,36 @@
 @font-face { font-family: Archivo; src: url(/fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
 /* The page is painted in the colours of whichever song is on, and changes with it. */
-:root { --wall: #cb4f3b; --on-wall: #000; --body: #1d2338; --ink: #f5f8fd; --soft: #9da0ab; --accent: #dd604b; --wood: color-mix(in srgb, var(--on-wall) 78%, var(--wall)); --edge: clamp(16px, 4vw, 56px) }
+@property --wall { syntax: '<color>'; inherits: true; initial-value: #cb4f3b }
+@property --body { syntax: '<color>'; inherits: true; initial-value: #1d2338 }
+:root {
+  --on-wall: #000; --ink: #f5f8fd; --soft: #9da0ab; --accent: #dd604b; --edge: clamp(16px, 4vw, 56px);
+  /* A shelf, lit from above: its top edge, its front, and the shadow it throws on the wall. */
+  --wood: color-mix(in srgb, #000 68%, var(--wall));
+  --plank: linear-gradient(color-mix(in srgb, #fff 30%, var(--wood)) 2px, var(--wood) 2px 11px, color-mix(in srgb, #000 24%, var(--wall)) 11px, var(--wall) 27px);
+}
 * { box-sizing: border-box; margin: 0 }
 [hidden] { display: none !important }
-html { background: var(--wall); scroll-padding: 80px 0 240px }
-.tuned, .tuned .bench { transition: background 1.2s }
+html { overflow-anchor: none; background: var(--wall); scroll-padding: 88px 0 200px }
+.tuned { transition: --wall 1.2s, --body 1.2s }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
 body { color: var(--on-wall); font: 450 17px/1.5 Archivo, system-ui, sans-serif; padding: 0 var(--edge) }
 a { color: inherit; text-underline-offset: .18em }
 button, input, select { font: inherit; color: inherit }
 button { cursor: pointer }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
-header { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0 }
-header strong { font-weight: 800; font-size: 22px; letter-spacing: -.02em }
+header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0 }
+header strong { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 22px; letter-spacing: -.02em }
+header svg { width: 24px; height: 24px; fill: currentColor }
 h1 { font-size: clamp(36px, 4.5vw, 72px); font-weight: 800; font-stretch: 112%; line-height: .96; letter-spacing: -.03em; max-width: 14em; text-wrap: balance; margin: clamp(8px, 1.4vw, 20px) 0 clamp(18px, 2vw, 28px) }
 h2 { font-size: clamp(26px, 3vw, 40px); font-weight: 750; font-stretch: 108%; line-height: 1.1; letter-spacing: -.015em }
 .top { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 32px clamp(28px, 4vw, 72px); align-items: center }
-.hero { display: grid; min-height: 176px; align-items: center }
-.hero img { grid-area: 1 / 1; width: 100%; max-width: 560px; max-height: 420px; object-fit: contain; object-position: left center }
+.hero { position: relative; display: grid; height: 400px; align-items: end } /* always as tall as the tallest, so that choosing one never moves the page */
+.hero img { position: relative; grid-area: 1 / 1; width: 100%; max-width: 560px; max-height: 400px; object-fit: contain; object-position: left bottom }
+/* A light on the wall behind what stands here. */
+.hero::before, .screen::before { content: ''; position: absolute; z-index: -1; inset: -60px calc(-1 * var(--edge)) 0 -280px; background: radial-gradient(min(400px, 62vw) 58% at calc(280px + var(--middle, 200px)) 58%, rgb(255 255 255 / .22), rgb(255 255 255 / .1) 55%, transparent) }
+.screen::before { inset: -60px calc(-1 * var(--edge)) 0; background: radial-gradient(50% 62% at 50% 50%, rgb(255 255 255 / .22), rgb(255 255 255 / .1) 55%, transparent) }
+.stage { min-width: 0 }
+.plank { height: 27px; margin: 0 calc(-1 * var(--edge)) 0 -28px; background: var(--plank) }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 34em }
 .lead { font-size: clamp(18px, 1.7vw, 23px); line-height: 1.4 }
 
@@ -40,41 +54,58 @@ h2 { font-size: clamp(26px, 3vw, 40px); font-weight: 750; font-stretch: 108%; li
 .now input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 4px; background: none }
 .now form button { padding: 0 18px; border-radius: 4px; background: var(--ink); color: var(--body); font-weight: 700; text-decoration: none }
 
-.note { margin-top: 14px; font-size: 15px }
+.note { margin-top: 4px; font-size: 15px }
 
 .groups { position: sticky; top: 0; z-index: 2; display: flex; gap: 4px 22px; overflow-x: auto; margin: clamp(20px, 2vw, 28px) calc(-1 * var(--edge)) 0; padding: 12px var(--edge); background: var(--wall); scrollbar-width: none }
-.tuned .groups { transition: background 1.2s }
-.groups a { flex: none; padding: 4px 0; font-weight: 650; text-decoration: none; border-bottom: 3px solid transparent } .groups a:hover { border-color: currentColor }
+.groups a { flex: none; padding: 4px 0; font-weight: 650; text-decoration: none; border-bottom: 3px solid transparent } .groups a:is(:hover, [aria-current]) { border-color: currentColor }
 
 .shelves { overflow: clip; position: relative; z-index: 0; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge) }
 .group { padding-top: clamp(30px, 4vw, 54px) } .group:first-child { padding-top: 8px }
 .shelf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: clamp(26px, 3.4vw, 48px) clamp(20px, 3vw, 44px); padding-top: 24px }
 .item { display: flex; flex-direction: column; min-width: 0; max-width: 100%; border: 0; padding: 0; background: none; text-align: left }
-.item img { display: block; max-width: 100%; height: auto; transition: transform .2s cubic-bezier(.2, .8, .3, 1) }
-.item[aria-pressed=true] img { transform: translateY(-14px) }
-.item span { display: block; height: 34px; padding-top: 9px; font-size: 15px; font-weight: 600; line-height: 1.2; border-top: 6px solid var(--wood); position: relative; white-space: nowrap }
+.item { position: relative }
+.item img { display: block; max-width: 100%; height: auto }
+.item span { display: block; height: 44px; padding-top: 17px; font-size: 15px; line-height: 1.2; position: relative; white-space: nowrap }
+.item b { display: inline-block; font-weight: 600; margin-left: -9px; padding: 4px 9px; border-radius: 4px }
+.item:hover b { text-decoration: underline; text-underline-offset: .18em }
+/* Nothing moves when you choose: a light goes on behind the chosen one, and along its piece of the shelf. */
+.item::before { content: ''; position: absolute; z-index: -1; inset: -44px -52px 44px; background: radial-gradient(closest-side, rgb(255 255 255 / .5), rgb(255 255 255 / .2) 60%, transparent) }
+.item span::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 11px; background: linear-gradient(#fff, var(--ink)); box-shadow: 0 0 14px rgb(255 255 255 / .55) }
+.item::before, .item span::after { opacity: 0; transition: opacity .3s }
+.item[aria-pressed=true]::before, .item[aria-pressed=true] span::after { opacity: 1 }
+.item b { transition: background .3s, color .3s }
+.item[aria-pressed=true] b { background: var(--body); color: var(--ink); text-decoration: none }
 /* Each item's plank runs on past both edges of the page, so a row reads as a single shelf. */
-.item span::before { content: ''; position: absolute; top: -6px; left: -100vw; right: -100vw; height: 6px; background: var(--wood); z-index: -1 }
+.item span::before { content: ''; position: absolute; top: 0; left: -100vw; right: -100vw; height: 27px; background: var(--plank); z-index: -1 }
 
-.bench { position: sticky; bottom: 0; z-index: 3; margin: 40px calc(-1 * var(--edge)) 0; padding: 16px var(--edge) 18px; background: var(--body); color: var(--ink); display: grid; grid-template-columns: minmax(200px, 20em) minmax(0, 1fr); gap: 12px clamp(24px, 4vw, 56px); align-items: start }
-.bench h2 { font-size: 24px } .chosen p { color: var(--soft); font-size: 15px; line-height: 1.35; margin-top: 4px }
-.options { grid-column: 1; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 15px }
+.bench { position: sticky; bottom: 0; z-index: 3; margin: 40px calc(-1 * var(--edge)) 0; padding: 14px var(--edge) 16px; background: var(--body); color: var(--ink); box-shadow: 0 -12px 32px rgb(0 0 0 / .2); display: grid; grid-template-columns: clamp(190px, 21vw, 20em) auto minmax(0, 1fr); gap: 10px clamp(20px, 3.4vw, 56px); align-items: center }
+.chosen { grid-row: 1 / 3; align-self: start } .bench h2 { font-size: 24px } .chosen p { color: var(--soft); font-size: 15px; line-height: 1.35; margin-top: 4px }
+.options { grid-column: 3; grid-row: 1; justify-self: end; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 15px }
 .options label { display: flex; align-items: center; gap: 8px; color: var(--soft) }
 .options select { height: 32px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 4px; background: var(--body); color: var(--ink) }
 .options input { width: 44px; height: 32px; padding: 2px; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 4px; background: none }
-.places { grid-column: 2; grid-row: 1; align-self: start }
+.places { grid-column: 2; grid-row: 1 }
 .places button[aria-selected=true] { background: var(--ink); color: var(--body) }
-.use { grid-column: 2; grid-row: 1 / 3; margin-top: 46px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: start }
-.code { max-height: 6.4em; overflow: auto; padding: 10px 12px; border-radius: 4px; background: rgb(0 0 0 / .34); font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff }
+.use { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: start }
+.code { max-height: 4.8em; overflow: auto; padding: 10px 12px; border-radius: 4px; background: rgb(0 0 0 / .34); font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff }
 .say { grid-column: 1; font-size: 15px; line-height: 1.4; max-width: 44em }
 .go { grid-column: 2; grid-row: 1; min-height: 44px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--accent); color: var(--on-accent, #000); font-weight: 700; min-width: 7em }
 
 .stop { grid-column: 2; border: 0; padding: 4px; background: none; text-decoration: underline; font-size: 15px }
-.more { padding: clamp(48px, 7vw, 96px) 0 0; max-width: 1180px } .more h2 { margin-bottom: 20px }
-footer { padding: 48px 0 0; font-size: 15px }
+.more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px clamp(28px, 4vw, 72px); align-items: center; padding: clamp(56px, 8vw, 120px) 0 0 }
+.more h2 { font-size: clamp(30px, 3.6vw, 54px); line-height: 1; text-wrap: balance; margin-bottom: 20px }
+.open { display: inline-block; margin-top: 24px; padding: 11px 20px; border-radius: 4px; background: var(--body); color: var(--ink); font-weight: 700; text-decoration: none } .open:hover { text-decoration: underline }
+/* A screen of its own, standing on a shelf. */
+.screen { position: relative; aspect-ratio: 16 / 10; max-width: 800px }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: clamp(6px, .8vw, 11px) solid #000; border-radius: clamp(10px, 1.2vw, 16px) clamp(10px, 1.2vw, 16px) 0 0; background: #000 }
+footer { padding: 40px 0 48px; font-size: 15px; max-width: 74ch }
+@media (min-width: 861px) and (max-width: 1180px) { .options { gap: 8px 12px; flex-wrap: nowrap } .options { gap: 8px } .options label { gap: 6px } .options select { width: 136px } .options [name=mode] { width: 80px } .places button { padding: 6px 10px } }
 @media (max-width: 860px) {
-  .top, .bench { grid-template-columns: minmax(0, 1fr) }
-  .bench { position: static } .places, .use, .options { grid-column: 1; grid-row: auto } .use { margin-top: 0; grid-template-columns: minmax(0, 1fr) } .go, .stop { grid-column: 1; grid-row: auto }
-  html { scroll-padding: 80px 0 20px }
+  .top, .bench, .more { grid-template-columns: minmax(0, 1fr) }
+  .plank { margin-left: calc(-1 * var(--edge)) }
+  .hero { height: auto; min-height: 176px }
+  .bench { position: static } .chosen, .places, .use, .options { grid-column: 1; grid-row: auto; justify-self: stretch } .use { grid-template-columns: minmax(0, 1fr) } .go, .stop { grid-column: 1; grid-row: auto }
+  html { scroll-padding: 88px 0 20px }
 }
+@media (max-width: 600px) { .screen iframe { width: 200%; height: 200%; border-width: 12px; border-radius: 22px 22px 0 0; transform: scale(.5); transform-origin: 0 0 } } /* so that the words of the small Turntable fit */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

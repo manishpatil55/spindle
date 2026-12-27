@@ -96,7 +96,12 @@ async function drawHero(flows = false) {
   picture.src = address(theme);
   await picture.decode().catch(() => {});
   const { size, cover } = themes.find(({ id }) => id === theme);
-  if (mine === heroes) await swap($('hero'), picture, flows, size, cover);
+  if (mine !== heroes) return;
+  const box = $('hero');
+  box.style.setProperty('--middle', `${Math.min(560, box.clientWidth, (400 * size[0]) / size[1]) / 2}px`); // where the light shines
+  const shelves = $('shelves'), before = shelves.getBoundingClientRect().top, swapped = swap(box, picture, flows, size, cover);
+  if (before < innerHeight / 2) scrollBy({ top: shelves.getBoundingClientRect().top - before, behavior: 'instant' }); // on a phone a tall one needs more room: the shelves stay where you are looking
+  await swapped;
 }
 
 // The others are drawn when they can be seen, and not before.
@@ -153,7 +158,20 @@ async function turn() {
   drawItems(before !== null);
 }
 
-const link = () => (document.getElementById('turntable').search = example ? `?demo=${example}` : '');
+const link = () => { $('turntable').search = example ? `?demo=${example}` : ''; drawScreen(); };
+
+// The Turntable itself, running small. It starts when it is nearly in view, and starts again only
+// when your music takes over from the examples, or the other way round.
+let near = false;
+function drawScreen() {
+  const kind = example ? 'example' : 'own', screen = $('screen');
+  if (!near || song === null || screen.dataset.kind === kind) return;
+  screen.dataset.kind = kind;
+  const frame = document.createElement('iframe');
+  [frame.title, frame.src] = ['The Turntable', $('turntable').href];
+  screen.replaceChildren(frame);
+}
+new IntersectionObserver(([{ isIntersecting }], self) => { if (isIntersecting) { near = true; self.disconnect(); drawScreen(); } }, { rootMargin: '400px' }).observe($('screen'));
 
 /** The website asks now and then; the app says so by itself. */
 let shown = '';
@@ -174,8 +192,9 @@ for (const group of groups) {
   [section.id, section.className, shelf.className] = [id, 'group', 'shelf'];
   $('groups').append(link);
   for (const { id: name, name: words, size } of themes.filter((t) => t.group === group)) {
-    const item = document.createElement('button'), img = new Image(...size), label = document.createElement('span');
-    [item.type, item.className, img.alt, label.textContent] = ['button', 'item', '', words];
+    const item = document.createElement('button'), img = new Image(...size), label = document.createElement('span'), tag = document.createElement('b');
+    [item.type, item.className, img.alt, tag.textContent] = ['button', 'item', '', words];
+    label.append(tag);
     img.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}"/>`)}`; // keeps the place
     item.dataset.theme = name;
     item.append(img, label);
@@ -185,6 +204,16 @@ for (const group of groups) {
   section.append(title, shelf);
   $('shelves').append(section);
 }
+// The row of kinds marks the one you are looking at.
+const spot = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    const one = document.querySelector(`.groups [href="#${target.id}"]`);
+    if (!isIntersecting) { one.removeAttribute('aria-current'); continue; }
+    one.setAttribute('aria-current', 'true');
+    $('groups').scrollTo({ left: one.offsetLeft - $('groups').clientWidth / 2 + one.offsetWidth / 2 });
+  }
+}, { rootMargin: '-30% 0px -69% 0px' });
+document.querySelectorAll('.group').forEach((section) => spot.observe(section));
 let system = /Win/.test(navigator.platform) ? 'windows' : /Linux/.test(navigator.platform) ? 'linux' : 'mac';
 function drawInstall() {
   [$('command').textContent, $('after').textContent] = INSTALL[system];

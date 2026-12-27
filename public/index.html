@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spindle</title>
 <meta name="description" content="Widgets that show what you're playing on Spotify, on any device, on your desktop, your website and your GitHub README.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/gallery.css">
 </head>
 <body>
 <header>
-  <strong>Spindle</strong>
+  <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 0a12 12 0 1 1 0 24a12 12 0 0 1 0-24Zm0 6.200a5.800 5.800 0 1 0 0 11.600a5.800 5.800 0 0 0 0-11.600Zm0 4a1.800 1.800 0 1 1 0 3.600a1.800 1.800 0 0 1 0-3.600Z"/></svg>Spindle</strong>
   <a href="https://github.com/manishpatil55/spindle">Code on GitHub</a>
 </header>
 
@@ -57,8 +58,9 @@
     </div>
   </div>
   </div>
-  <div>
+  <div class="stage">
     <div class="hero" id="hero"></div>
+    <div class="plank"></div>
     <p class="note" id="note" role="status" hidden></p>
   </div>
 </section>
@@ -68,15 +70,15 @@
 <div class="shelves" id="shelves"></div>
 <aside class="bench" id="bench" aria-label="Use this widget">
   <div class="chosen"><h2 id="name"></h2><p id="about"></p></div>
+  <div class="tabs places" role="tablist" aria-label="Where to use it" id="places">
+    <button type="button" role="tab" data-place="desktop">Desktop</button><button type="button" role="tab" data-place="readme">README</button><button type="button" role="tab" data-place="website">Website</button>
+  </div>
   <form class="options" id="options">
     <label>Mode <select name="mode"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match the reader</option></select></label>
     <label>Background <select name="ground"><option value="">From the cover</option><option value="colour">A colour</option><option value="none">None</option></select></label>
     <input name="background_color" type="color" value="#14122b" aria-label="Background colour" hidden>
     <label id="show" hidden>Songs <select name="show"><option value="recent">Recent</option><option value="top">Most played</option></select></label>
   </form>
-  <div class="tabs places" role="tablist" aria-label="Where to use it" id="places">
-    <button type="button" role="tab" data-place="desktop">Desktop</button><button type="button" role="tab" data-place="readme">README</button><button type="button" role="tab" data-place="website">Website</button>
-  </div>
   <div class="use">
     <pre class="code" id="code" tabindex="0" aria-label="Code to copy"></pre>
     <p class="say" id="say"></p>
@@ -87,8 +89,15 @@
 </div>
 
 <section class="more">
-  <h2>A record player for a second screen</h2>
-  <p>It fills the whole screen, and changes the record when your song changes. <a href="/turntable/" id="turntable">Open the Turntable</a></p>
+  <div>
+    <h2>A record player for a second screen</h2>
+    <p class="lead">It fills the whole screen, and changes the record when your song changes.</p>
+    <a class="open" href="/turntable/" id="turntable">Open the Turntable</a>
+  </div>
+  <div class="stage">
+    <div class="screen" id="screen" inert></div>
+    <div class="plank"></div>
+  </div>
 </section>
 <footer>Made by <a href="https://github.com/manishpatil55">Manish Patil</a>. Not made by or affiliated with Spotify, Apple or any phone maker. Your songs stay on your computer unless you share them. The example songs and covers are invented.</footer>
 </main>
