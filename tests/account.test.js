@@ -40,7 +40,7 @@ test('logs in without a secret, and follows the account', async () => {
   const now = await player.now();
   assert.deepEqual([now.state, now.title, now.progress, now.app, now.url], ['playing', 'Night Bus', 50_000, 'spotify', 'https://open.spotify.com/track/abc123']);
   assert.deepEqual(Buffer.from(await player.cover(now.art)), COVER);
-  assert.equal(statSync(files.path('spotify.json')).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') assert.equal(statSync(files.path('spotify.json')).mode & 0o777, 0o600);
   assert.deepEqual(mine.status(), { on: true, id: ID, listenbrainz: '', redirect: `${HOME}/callback`, problem: null });
 });
 test('a reply that belongs to no login is ignored', async () => {

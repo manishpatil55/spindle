@@ -89,7 +89,7 @@ jobs:
           ROOT, PLAYER = 'org.mpris.MediaPlayer2', 'org.mpris.MediaPlayer2.Player'
           song = dbus.Dictionary({
               'mpris:trackid': dbus.ObjectPath('/track/1'), 'mpris:length': dbus.Int64(200000000),
-              'xesam:title': 'Night Bus', 'xesam:artist': dbus.Array(['Ada', 'Bo'], signature='s'),
+              'xesam:title': 'Night Bus', 'xesam:album': 'Last Stop', 'xesam:artist': dbus.Array(['Ada', 'Bo'], signature='s'),
           }, signature='sv')
           about = {
               ROOT: {'Identity': 'Fake Player'},
