@@ -1,0 +1,129 @@
+name: test
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      npm_config_script_shell: bash # so that Windows, too, fills in tests/*.test.js
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false # the same files as everywhere else
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  windows-reader:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: The scripts have no syntax errors
+        shell: powershell # 5.1, the one every Windows has
+        run: |
+          foreach ($file in Get-ChildItem app/windows/*.ps1) {
+            $errors = $null
+            $null = [Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+            if ($errors) { $errors | Format-List | Out-String | Write-Host; exit 1 }
+          }
+      # There is no player and no sound here, so this shows that it starts, compiles its ears,
+      # speaks JSON and stops with its input.
+      - name: The reader starts and stops
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/smoke.mjs" <<'EOF'
+          import assert from 'node:assert/strict';
+          import { spawn } from 'node:child_process';
+          const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'app/windows/reader.ps1', '-Ears']);
+          let said = '', problems = '', ended = false;
+          child.stdout.on('data', (data) => { said += data; });
+          child.stderr.on('data', (data) => { problems += data; });
+          const over = new Promise((resolve) => child.on('exit', (code) => { ended = true; resolve(code); }));
+          await new Promise((resolve) => setTimeout(resolve, 20_000));
+          assert.ok(!ended, `It stopped by itself. ${problems}`);
+          child.stdin.end();
+          const late = setTimeout(() => { console.error('It did not stop.'); child.kill(); process.exit(1); }, 15_000);
+          assert.equal(await over, 0);
+          clearTimeout(late);
+          console.log(said, problems);
+          assert.ok(!problems.includes('ears:'), 'The ears did not compile.');
+          assert.ok(!said.startsWith('\ufeff'), 'There is a byte order mark.');
+          const lines = said.trim().split(/\r?\n/).map((line) => JSON.parse(line));
+          assert.ok(lines.length && lines.every((line) => ['playing', 'paused', 'off'].includes(line.state) || line.bands?.length === 16));
+          assert.ok(!lines.some((line) => line.error), 'It could not load the media controls.');
+          EOF
+          node "$RUNNER_TEMP/smoke.mjs"
+
+  linux-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y dbus playerctl python3-dbus python3-gi
+      - name: The reader hears a player over D-Bus
+        run: |
+          cat > "$RUNNER_TEMP/player.py" <<'EOF'
+          import dbus, dbus.service
+          from dbus.mainloop.glib import DBusGMainLoop
+          from gi.repository import GLib
+
+          ROOT, PLAYER = 'org.mpris.MediaPlayer2', 'org.mpris.MediaPlayer2.Player'
+          song = dbus.Dictionary({
+              'mpris:trackid': dbus.ObjectPath('/track/1'), 'mpris:length': dbus.Int64(200000000),
+              'xesam:title': 'Night Bus', 'xesam:artist': dbus.Array(['Ada', 'Bo'], signature='s'),
+          }, signature='sv')
+          about = {
+              ROOT: {'Identity': 'Fake Player'},
+              PLAYER: {'PlaybackStatus': 'Playing', 'Position': dbus.Int64(5000000), 'Metadata': song},
+          }
+
+          class Player(dbus.service.Object):
+              @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature='ss', out_signature='v')
+              def Get(self, which, name): return about[which][name]
+
+              @dbus.service.method(dbus.PROPERTIES_IFACE, in_signature='s', out_signature='a{sv}')
+              def GetAll(self, which): return about[which]
+
+          DBusGMainLoop(set_as_default=True)
+          bus = dbus.SessionBus()
+          name = dbus.service.BusName(ROOT + '.fake', bus)
+          player = Player(bus, '/org/mpris/MediaPlayer2')
+          GLib.MainLoop().run()
+          EOF
+          cat > "$RUNNER_TEMP/playerctl.mjs" <<'EOF'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          const { playerctl } = await import(`${process.cwd()}/app/linux/mpris.js`);
+          const [player] = playerctl.readPlayers(execFileSync('playerctl', playerctl.about, { encoding: 'utf8' }));
+          console.log(player);
+          assert.deepEqual([player.app, player.state, player.title, player.duration], ['fake', 'playing', 'Night Bus', 200_000]);
+          EOF
+          cd "$GITHUB_WORKSPACE"
+          dbus-run-session -- bash -euo pipefail -c '
+            /usr/bin/python3 "$RUNNER_TEMP/player.py" &
+            player=$!
+            sleep 2
+            sleep 6 | timeout 30 node app/linux/reader.js | tee "$RUNNER_TEMP/said"
+            node "$RUNNER_TEMP/playerctl.mjs"
+            kill $player
+          '
+          grep '"title":"Night Bus","artist":"Ada, Bo".*"player":"Fake Player"' "$RUNNER_TEMP/said"

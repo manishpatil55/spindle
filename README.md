@@ -1,158 +1,176 @@
-# Set Up
+# Spindle
 
-## Spotify API App
+Widgets that show what you're playing on Spotify, on your desktop, your website and your GitHub README. Play on your phone, your laptop or a speaker: Spindle follows your account, so the device doesn't matter. It also shows other players on your computer, such as Apple Music, YouTube and VLC. It only shows your music: it never plays, pauses or skips anything.
 
-- Create a [Spotify Application](https://developer.spotify.com/dashboard/applications)
-- Take note of:
-  - `Client ID`
-  - `Client Secret`
-- Click on **Edit Settings**
-- In **Redirect URIs**:
-  - Add `http://localhost/callback/`
+<p>
+<img src="docs/previews/dynamic.svg" width="49%" alt="The player of an Android phone, lit in the colours of the cover, with a wavy progress line">
+<img src="docs/previews/vinyl.svg" width="49%" alt="A turntable whose needle crosses the record as the song plays">
+<img src="docs/previews/morning.svg" width="49%" alt="A misty blue morning seen through a window, with a mug on the sill">
+<img src="docs/previews/glass.svg" width="49%" alt="A frosted glass card in the style of Apple">
+</p>
 
-## Refresh Token
+The first one, Pixel, is the default. It has the measures, the wave and the colours of the player on a Google phone. When the song changes, the new colours spread from the cover over the old ones.
 
-### Powershell
+Every moving part means something. The needle crosses the record in exactly the length of the song, the candle burns down by a mark a minute, and the plant flowers when the song ends. Colours come from the cover, so every song changes the look.
 
-<details>
+## Install
 
-<summary>Script to complete this section</summary>
+**Mac**
+
+```bash
+brew install manishpatil55/tap/spindle && spindle
+```
+
+**Windows**, in PowerShell
 
 ```powershell
-$ClientId = Read-Host "Client ID"
-$ClientSecret = Read-Host "Client Secret"
-
-Start-Process "https://accounts.spotify.com/authorize?client_id=$ClientId&response_type=code&scope=user-read-currently-playing,user-read-recently-played&redirect_uri=http://localhost/callback/"
-
-$Code = Read-Host "Please insert everything after 'https://localhost/callback/?code='"
-
-$ClientBytes = [System.Text.Encoding]::UTF8.GetBytes("${ClientId}:${ClientSecret}")
-$EncodedClientInfo =[Convert]::ToBase64String($ClientBytes)
-
-curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -H "Authorization: Basic $EncodedClientInfo" -d "grant_type=authorization_code&redirect_uri=http://localhost/callback/&code=$Code" https://accounts.spotify.com/api/token
+irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex
 ```
 
-</details>
+**Linux**
 
-### Manual
-
-- Navigate to the following URL:
-
-```
-https://accounts.spotify.com/authorize?client_id={SPOTIFY_CLIENT_ID}&response_type=code&scope=user-read-currently-playing,user-read-recently-played&redirect_uri=http://localhost/callback/
+```bash
+brew install manishpatil55/tap/spindle && spindle
 ```
 
-- After logging in, save the {CODE} portion of: `http://localhost/callback/?code={CODE}`
+Without Homebrew, take the single file from the [latest release](https://github.com/manishpatil55/spindle/releases/latest).
 
-- Create a string combining `{SPOTIFY_CLIENT_ID}:{SPOTIFY_CLIENT_SECRET}` (e.g. `5n7o4v5a3t7o5r2e3m1:5a8n7d3r4e2w5n8o2v3a7c5`) and **encode** into [Base64](https://base64.io/).
+`spindle` opens a page with all the themes. Pick one, press **Put on desktop**, and drag it where you want it.
 
-- Then run a [curl command](https://httpie.org/run) in the form of:
+## Connect your Spotify
 
-```sh
-curl -X POST -H "Content-Type: application/x-www-form-urlencoded" -H "Authorization: Basic {BASE64}" -d "grant_type=authorization_code&redirect_uri=http://localhost/callback/&code={CODE}" https://accounts.spotify.com/api/token
+Music on your computer shows by itself, Spotify's app included. Only music does: videos, calls and podcasts are left out, and a song in a browser shows only if the site names its album. To see what plays on your phone or speaker too, connect your account in one of two ways. The page has the steps for both.
+
+**With your own Spotify app.** Straight from [Spotify's API](https://developer.spotify.com/documentation/web-api), the moment a song starts. Since March 2026 Spotify [allows this](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) only if the owner of the app has Premium. The owner can be a friend, who then adds you under User Management. Spotify ends every login after 6 months.
+
+**Without Premium.** [ListenBrainz](https://listenbrainz.org) is a free, open music diary that follows your Spotify, and Spindle shows what it sees. Songs can show up late, there is no position in the song, and your ListenBrainz page is public. Spotify wants you to connect it there again every 6 months.
+
+Other players on your computer need no account.
+
+## Update
+
+`brew upgrade spindle` on a Mac. `spindle update` on Windows, or with the single file on Linux. Then run `spindle` again.
+
+## Themes
+
+There are 40, each in dark and light. Four look like the players of different Android phones:
+
+<p>
+<img src="docs/previews/dynamic.svg" width="49%" alt="Pixel">
+<img src="docs/previews/nothing.svg" width="49%" alt="Nothing">
+<img src="docs/previews/oneui.svg" width="29%" alt="One UI">
+<img src="docs/previews/coloros.svg" width="24%" alt="ColorOS">
+</p>
+
+Some are quiet. The first four here come from the original cards of this project:
+
+<p>
+<img src="docs/previews/original.svg" width="52%" alt="README">
+<img src="docs/previews/bars.svg" width="38%" alt="Wave">
+<img src="docs/previews/gradient.svg" width="40%" alt="Gradient">
+<img src="docs/previews/outline.svg" width="48%" alt="Simple">
+<img src="docs/previews/waveform.svg" width="40%" alt="Waveform">
+<img src="docs/previews/frost.svg" width="36%" alt="Frosted glass">
+<img src="docs/previews/line.svg" width="56%" alt="Hairline">
+<img src="docs/previews/island.svg" width="42%" alt="Island">
+<img src="docs/previews/swiss.svg" width="27%" alt="Zürich">
+<img src="docs/previews/ring.svg" width="20%" alt="Watch ring">
+</p>
+
+Some are places:
+
+<p>
+<img src="docs/previews/camp.svg" width="49%" alt="Campfire">
+<img src="docs/previews/city.svg" width="49%" alt="Night city">
+<img src="docs/previews/candle.svg" width="16%" alt="Candle">
+<img src="docs/previews/lava.svg" width="14%" alt="Lava lamp">
+</p>
+
+And some are machines, signs and paper:
+
+<p>
+<img src="docs/previews/cassette.svg" width="38%" alt="Mixtape">
+<img src="docs/previews/shelf.svg" width="49%" alt="Record shelf">
+<img src="docs/previews/board.svg" width="49%" alt="Departures board">
+<img src="docs/previews/comic.svg" width="40%" alt="Comic strip">
+<img src="docs/previews/scroller.svg" width="32%" alt="Side-scroller">
+</p>
+
+See the rest, changing with the music, in the [gallery](https://spindle-widgets.vercel.app).
+
+## On a README or website
+
+READMEs and websites can't reach your computer, so Spindle can send the current song to a small public server. This is off until you turn it on:
+
+```bash
+spindle share on
 ```
 
-- Save the Refresh token
-
-## Deployment
-
-### Deploy to Vercel
-
-- Register on [Vercel](https://vercel.com/)
-
-- Fork this repo, then create a vercel project linked to it
-
-- Add Environment Variables:
-
-  - `https://vercel.com/<YourName>/<ProjectName>/settings/environment-variables`
-    - `SPOTIFY_REFRESH_TOKEN`
-    - `SPOTIFY_CLIENT_ID`
-    - `SPOTIFY_SECRET_ID`
-
-- Deploy!
-
-
-
-## ReadMe
-
-You can now use the following in your readme:
-
-`[![Spotify](https://USER_NAME.vercel.app/api/spotify)](https://open.spotify.com/user/USER_NAME)`
-
-## Customization
-
-### Hide the EQ bar
-
-Remove the `#` in front of `contentBar` in [line 81](https://github.com/novatorem/novatorem/blob/98ba4a8489ad86f5f73e95088e620e8859d28e71/api/spotify.py#L81) of current master, then the EQ bar will be hidden when you're in not currently playing anything.
-
-### Status String
-
-Have a string saying either "Vibing to:" or "Last seen playing:".
-
-- Change [`height` to `height + 40`](https://github.com/novatorem/novatorem/blob/5194a689253ee4c89a9d365260d6050923d93dd5/api/templates/spotify.html.j2#L1-L2) (or whatever `margin-top` is set to)
-- Uncomment [**.main**'s `margin-top`](https://github.com/novatorem/novatorem/blob/5194a689253ee4c89a9d365260d6050923d93dd5/api/templates/spotify.html.j2#L10)
-- Uncomment [currentStatus](https://github.com/novatorem/novatorem/blob/5194a689253ee4c89a9d365260d6050923d93dd5/api/templates/spotify.html.j2#L93)
-
-### Theme Templates
-
-If you want to change the widget theme, you can do so by the changing the `current-theme` property in the `templates.json` file.
-
-Themes:
-
-- `light`
-- `dark`
-
-If you wish to customize farther, you can add your own customized `spotify.html.j2` file to the templates folder, and add the theme and file name to the `templates` dictionary in the `templates.json` file.
-
-### Color
-
-You can customize the appearance of your `Card` however you wish with URL params.
-
-#### Common Options:
-
-- `background_color` - Card's background color _(hex color)_ without `#`
-- `border_color` - Card border color _(hex color)_ without `#`
-
-Use `/?background_color=8b0000&border_color=ffffff` parameter like so:  
-&nbsp; <br> [![Spotify](https://spotify-widgets.vercel.app/api/spotify)](https://open.spotify.com/user/dai8yewnucqjjqcjueoy94q16)
-
-
-### Spotify Logo
-
-You can remove the spotify logo by commenting out code, seen below:
+You get an address with your own id in it. The gallery page writes the code for you, such as:
 
 ```html
-<a href="{{songURI}}" class="spotify-logo">
-                        <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="spotifyGradient" gradientTransform="rotate(125)">
-                                    <stop offset="0%" stop-color="rgb({{ songPalette[0][0] }}, {{ songPalette[0][1] }}, {{ songPalette[0][2] }})" />
-                                    <stop offset="100%" stop-color="rgb({{ songPalette[1][0] }}, {{ songPalette[1][1] }}, {{ songPalette[1][2] }})" />
-                                </linearGradient>
-                            </defs>
-                            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-                        </svg>
-                    </a>
+<script type="module" src="https://spindle-widgets.vercel.app/embed.js"></script>
+<now-playing theme="dynamic" from="your-share-id"></now-playing>
 ```
 
-## Requests
+For a README, the picture is also a link to the song:
 
-Customization requests can be submitted as an issue, like https://github.com/novatorem/novatorem/issues/2
+```md
+[![What I'm listening to](https://spindle-widgets.vercel.app/api/spotify?theme=dynamic&from=your-share-id)](https://spindle-widgets.vercel.app/api/spotify?format=open&from=your-share-id)
+```
 
-If you want to share your own customization options, open a PR if it's done or open an issue if you want it implemented by someone else.
+What is sent: the title, artist, album, cover, position, tempo and energy of the song, and the last six songs since you turned it on. Only songs from music players count, and songs in a browser that name an album; videos and calls are not sent. `spindle share off` deletes it all.
 
-## Debugging
+## Moving with the music
 
-If you have issues setting up, try following this [guide](https://youtu.be/n6d4KHSKqGk?t=615).
+Themes keep the song's time everywhere. On the desktop they can also move to the sound itself. On a Mac, turn on **Move with the music** in the menu bar icon; macOS asks for permission first. On Windows it needs no switching on. Linux can't do it yet. The sound is measured on your computer and never recorded or sent. Only the tempo and energy it finds go along when you share.
 
-Followed the guide and still having problems?
-Try checking out the functions tab in vercel, linked as:
-`https://vercel.com/{name}/spotify/{build}/functions`
+## Options
 
-<details><summary>Which looks like-</summary>
+Add these to any widget's address.
 
-![image](https://user-images.githubusercontent.com/16753077/91338931-b0326680-e7a3-11ea-8178-5499e0e73250.png)
+| Option | Values |
+| --- | --- |
+| `theme` | a name from the gallery, such as `vinyl`; `dynamic` if left out |
+| `mode` | `dark` or `light` |
+| `background_color` | a hex colour such as `14122b`, or `none` for see-through, which suits a stream in OBS |
+| `border_color` | a hex colour |
+| `show` | `recent` or `top`, for themes with a list |
+| `format` | `json` for the data by itself, `open` to go to the song |
 
-</details><br>
+Show a widget at its own size or a little smaller. Under 88% of it, Spotify's logo gets smaller than [their rules](https://developer.spotify.com/documentation/design) allow.
 
-You will see a log there, and most issues can be resolved by ensuring you have the correct variables from setup.
+## Your own copy of the website
+
+You need this only to show your Spotify without a computer running, or to run your own sharing server.
+
+1. Fork this repository and import it at [vercel.com/new](https://vercel.com/new).
+2. Tell it whose music to show, in Vercel under Settings, Environment Variables, and redeploy:
+   - **With your own Spotify app:** in a clone of your fork, run `npm install` and `node app/cli.js connect-spotify`, and copy the four lines it writes to `.env`. The same command renews the login every 6 months, and `/api/health` shows how long is left.
+   - **Without Premium:** add `LISTENBRAINZ_USER` with your ListenBrainz name, and leave the other four out.
+
+Everything in this repository is Spindle itself. What you build around it, such as a page about your music in your own colours, belongs in the repository of your website: put the two lines from [On a README or website](#on-a-readme-or-website) there with the address of your copy, and leave out `from`. Then you can take updates here without losing anything of yours.
+
+For sharing, add Upstash Redis to the project under Storage in Vercel. Without it, sharing is simply off.
+
+## What it keeps
+
+On your computer: the songs of the last month, for the themes that list them, and the login of the account you connected. **Disconnect** deletes both, with every song that account told about. There is no tracking and no account with Spindle.
+
+## Working on it
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+This opens the gallery with invented songs at http://127.0.0.1:5050. `npm test` runs the tests. [How it works](docs/how-it-works.md) explains the parts and how to draw a theme.
+
+`npm run release -- patch` makes a new version: it tests, tags and pushes, GitHub builds the Windows and Linux files, and Homebrew gets the new formula. It needs a repository called `homebrew-tap`.
+
+## Licence
+
+The code is in the public domain: see [LICENSE](LICENSE). The fonts have their own licences in [src/fonts/LICENSES.txt](src/fonts/LICENSES.txt). The sample songs and covers are invented. Spindle is not made by, or affiliated with, Spotify, Apple, Google, Samsung, Nothing or OPPO. Songs, covers and the Spotify logo belong to their owners.

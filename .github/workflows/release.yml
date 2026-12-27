@@ -1,0 +1,84 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            files: bun-windows-x64:spindle.exe
+            try: spindle.exe
+          - os: ubuntu-latest
+            files: bun-linux-x64:spindle-linux-x64 bun-linux-arm64:spindle-linux-arm64
+            try: spindle-linux-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      FILES: ${{ matrix.files }}
+      TRY: ${{ matrix.try }}
+      npm_config_script_shell: bash # so that Windows, too, fills in tests/*.test.js
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: The tag is the version in package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm test
+      - name: Build
+        run: for each in $FILES; do node app/build.js "${each%%:*}" "dist/${each#*:}"; done
+      - name: The file works
+        env:
+          SPINDLE_QUIET: 1 # do not open a browser
+          SPINDLE_HOME: ${{ runner.temp }}/spindle
+        run: |
+          test "$("dist/$TRY" version | tr -d '\r')" = "${GITHUB_REF_NAME#v}"
+          "dist/$TRY" || { cat "$SPINDLE_HOME/spindle.log"; exit 1; }
+          curl -fsS http://127.0.0.1:7833/api/app
+          curl -fsS http://127.0.0.1:7833/ | grep -i '<html' > /dev/null # not -q, which would cut curl off
+          curl -fsS 'http://127.0.0.1:7833/api/spotify?theme=dynamic&demo=night-bus' | grep '<svg' > /dev/null
+          "dist/$TRY" stop
+          cat "$SPINDLE_HOME/spindle.log"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.try }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Hashes
+        run: cd dist && for file in *; do sha256sum "$file" > "$file.sha256"; done && cat ./*.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --title "Spindle ${GITHUB_REF_NAME#v}"
+      # For a pull request to microsoft/winget-pkgs.
+      - run: node app/windows/winget.js "${GITHUB_REF_NAME#v}" dist/spindle.exe winget
+      - uses: actions/upload-artifact@v7
+        with:
+          name: winget
+          path: winget/

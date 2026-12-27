@@ -1,8 +1,22 @@
- {
-  "redirects": [
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/spotify.js": { "includeFiles": "src/{fonts,covers}/**", "maxDuration": 15 },
+    "api/share.js": { "maxDuration": 15 }
+  },
+  "rewrites": [
+    { "source": "/api/now-playing", "destination": "/api/spotify?format=json" },
+    { "source": "/api/themes", "destination": "/api/spotify?format=themes" },
+    { "source": "/api/health", "destination": "/api/spotify?format=health" }
+  ],
+  "headers": [
     {
-      "source": "/",
-      "destination": "https://github.com/manishpatil55/manishpatil55"
+      "source": "/(embed|wash).js",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
     }
   ]
 }

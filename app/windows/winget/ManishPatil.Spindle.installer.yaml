@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: ManishPatil.Spindle
+PackageVersion: "{version}"
+MinimumOSVersion: 10.0.17763.0
+InstallerType: portable
+Commands:
+- spindle
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/manishpatil55/spindle/releases/download/v{version}/spindle.exe
+  InstallerSha256: "{sha256}"
+ManifestType: installer
+ManifestVersion: 1.28.0

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turntable</title>
+<style>
+@font-face { font-family: Archivo; src: url(/fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
+:root { --body: #191414; --ink: #fff; --soft: #b9b1b1; --accent: #fff; --second: #fff; --pop: #3a3131; --on-pop: #fff }
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+/* The whole screen is the wooden box the record player is built into, lit from above. */
+body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; background: linear-gradient(rgb(255 255 255 / .07), transparent 40%, rgb(0 0 0 / .26)) var(--body); color: var(--ink); font: 500 16px/1.3 Archivo, system-ui, sans-serif }
+.tuned body, .tuned .paint { transition: background-color 1.2s, color 1.2s, fill 1.2s, stroke 1.2s }
+.see-through body { background: none }
+a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5vw; width: min(94vw, 168vh); color: inherit; text-decoration: none }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 12px }
+#deck { display: block; height: min(84vh, 53vw); width: auto; overflow: visible }
+#sleeve { position: relative; width: min(100%, 44vh); aspect-ratio: 1; margin-bottom: 4vh }
+#sleeve img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; display: block }
+#sleeve i { position: absolute; inset: 0; border-radius: 8px; background: radial-gradient(var(--body) 5%, var(--on-pop) 5.4% 6%, transparent 6.4% 19%, var(--on-pop) 19.4% 20%, transparent 20.4%) var(--pop) }
+#sleeve img:not([hidden]) + i { display: none }
+.title { font-size: clamp(26px, min(5.4vh, 3.3vw), 68px); font-weight: 750; line-height: 1.06; letter-spacing: -.015em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance }
+.artist { font-size: clamp(17px, 2.9vh, 36px); color: var(--soft); margin-top: .4em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.foot { display: flex; align-items: center; gap: 16px; margin-top: 2.6vh; min-height: 32px; font-size: clamp(15px, 2.2vh, 26px); color: var(--soft); font-variant-numeric: tabular-nums }
+.logo { width: clamp(28px, 4vh, 48px); height: clamp(28px, 4vh, 48px); flex: none; color: var(--ink) }
+.body { fill: var(--body) } .pop { fill: var(--pop) } .second { fill: var(--second) } .print { fill: var(--on-pop); font: 600 8px Archivo, sans-serif; font-stretch: 80% } .print.small { font-size: 6.5px }
+.groove { fill: none; stroke: #fff; stroke-opacity: .1; transition: stroke 1.6s, stroke-opacity 1.6s } .groove.heard { stroke: var(--accent); stroke-opacity: .82 }
+#lamp, #glow { opacity: 0; transition: opacity .8s } [data-state=playing] #lamp, [data-state=playing] #glow { opacity: 1 }
+[data-state=playing] #light { animation: sway 1.8s ease-in-out infinite } [data-state=playing] .ride { animation: ride 1.8s ease-in-out infinite }
+@keyframes sway { 0%, 100% { transform: rotate(-1.3deg) } 30% { transform: rotate(1.1deg) } 62% { transform: rotate(-.4deg) } 80% { transform: rotate(.9deg) } }
+@keyframes ride { 0%, 100% { transform: rotate(-.16deg) } 50% { transform: rotate(.16deg) } }
+@media (max-aspect-ratio: 1/1) {
+  a { grid-template-columns: minmax(0, 1fr); gap: 4vh; justify-items: center }
+  #deck { width: 92vw; height: auto; max-height: 46vh }
+  #sleeve { width: min(46vw, 22vh); margin: 0 auto 2vh } .title { font-size: clamp(26px, 4.6vh, 56px) } .info { width: 86vw; text-align: center } .foot { justify-content: center }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+</style>
+</head>
+<body>
+<a data-link target="_blank" rel="noopener">
+<svg id="deck" viewBox="10 -8 286 236" aria-hidden="true">
+  <defs>
+    <clipPath id="tray"><rect x="-120" y="-118" width="240" height="236"/></clipPath>
+    <radialGradient id="well"><stop offset=".84" stop-opacity=".55"/><stop offset=".92" stop-opacity=".2"/><stop offset="1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="rim" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="101"><stop offset=".91" stop-color="#3b3b41"/><stop offset=".935" stop-color="#8e8f97"/><stop offset=".97" stop-color="#6b6c74"/><stop offset="1" stop-color="#2e2e33"/></radialGradient>
+    <radialGradient id="mat" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="7" spreadMethod="repeat"><stop offset=".6" stop-color="#26262a"/><stop offset=".8" stop-color="#1b1b1e"/><stop offset="1" stop-color="#26262a"/></radialGradient>
+    <radialGradient id="fine" gradientUnits="userSpaceOnUse" r="2.300" cx="0" cy="0" spreadMethod="repeat"><stop stop-color="#fff" stop-opacity=".085"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".085"/></radialGradient>
+    <radialGradient id="depth" gradientUnits="userSpaceOnUse" r="93" cx="0" cy="0"><stop offset=".387" stop-color="#1d1c20"/><stop offset=".7" stop-color="#121114"/><stop offset=".965" stop-color="#0c0b0e"/><stop offset=".985" stop-color="#2b2a2f"/><stop offset="1" stop-color="#08080a"/></radialGradient>
+    <radialGradient id="paper" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="36"><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset=".95" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></radialGradient>
+    <radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="-76" cy="70" r="46"><stop stop-color="var(--accent)" stop-opacity=".95"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>
+    <linearGradient id="steel" x2="1" y2="1"><stop stop-color="#8b8c94"/><stop offset=".28" stop-color="#e6e6ea"/><stop offset=".6" stop-color="#8f9098"/><stop offset="1" stop-color="#4a4b52"/></linearGradient>
+    <linearGradient id="tube" x2="0" y2="1"><stop stop-color="#6d6e76"/><stop offset=".28" stop-color="#f4f4f7"/><stop offset=".6" stop-color="#b9bac1"/><stop offset="1" stop-color="#54555c"/></linearGradient>
+    <linearGradient id="weight" x2="0" y2="1"><stop stop-color="#3f4046"/><stop offset=".28" stop-color="#c9cad0"/><stop offset=".6" stop-color="#85868e"/><stop offset="1" stop-color="#2c2d32"/></linearGradient>
+    <path id="over" d="M-26 0A26 26 0 0 1 26 0"/><path id="under" d="M-32 0A32 32 0 0 0 32 0"/>
+  </defs>
+  <circle cx="131" cy="113" r="116" fill="url(#well)"/>
+  <g transform="translate(130 110)">
+    <circle r="101" fill="url(#rim)"/>
+    <g id="dots"><circle r="97.500" fill="none" stroke="#f1f1f4" stroke-width="2.200" stroke-dasharray="1.700 3.404"/></g>
+    <path id="glow" d="M-100.500 -10A101 101 0 0 0 10 100.500L9.400 94A94.500 94.500 0 0 1 -94 -9.400Z" fill="url(#beam)"/>
+    <circle r="93.500" fill="url(#mat)"/>
+    <g id="record">
+      <circle r="93" fill="url(#depth)"/><circle r="88.800" fill="url(#fine)"/>
+      <g id="grooves"></g><g id="light" fill="#fff"></g>
+      <g id="spin">
+        <circle class="pop paint" r="36"/><circle r="36" fill="url(#paper)"/>
+        <text class="print paint" text-anchor="middle"><textPath href="#over" startOffset="50%" id="over-label"></textPath></text>
+        <text class="print paint small" text-anchor="middle" fill-opacity=".8"><textPath href="#under" startOffset="50%" id="under-label"></textPath></text>
+        <g fill="none" stroke="var(--on-pop)" stroke-opacity=".35" stroke-width=".7"><circle r="19.500"/><path d="M-19 0H-5M5 0H19"/></g>
+        <text class="print paint" x="-12.500" y="-3.500" text-anchor="middle">A</text><text class="print paint small" x="12.700" y="-4" text-anchor="middle" id="length"></text>
+      </g>
+    </g>
+    <circle r="3.600" fill="url(#steel)"/><circle cx="-.8" cy="-.9" r="1.100" fill="#fff"/>
+  </g>
+  <g transform="translate(250 42)"><circle class="body paint" r="24"/><circle r="24" fill-opacity=".22"/><circle r="23.500" fill="none" stroke="#fff" stroke-opacity=".14"/><circle r="17" fill="url(#steel)"/><circle r="13" fill="#3a3b41"/></g>
+  <g id="shadow" transform="translate(255 50)" opacity=".2"><g class="arm" transform="rotate(100.09)"><g class="ride"><path d="M-39 -8.500H-20V8.500H-39Z"/><path d="M-20 0H0" stroke="#000" stroke-width="4"/><path d="M0 0H36C56 0 60 -9.500 79 -9.500C92 -9.500 98 -8 107 -5.800" fill="none" stroke="#000" stroke-width="4.400" stroke-linecap="round"/><path d="M107 -11L133 -4V4L128 6L105 0Z"/></g></g></g>
+  <g transform="translate(250 42)">
+    <g class="arm" transform="rotate(100.09)"><g class="ride">
+      <path d="M-26 0H0" stroke="#8b8c94" stroke-width="4"/><rect x="-39" y="-8.500" width="19" height="17" rx="2.500" fill="url(#weight)"/><path d="M-35.500 -8.500V8.500M-23.500 -8.500V8.500" stroke="#000" stroke-opacity=".35"/>
+      <g fill="none" stroke-linecap="round"><path id="bend" d="M0 0H36C56 0 60 -9.500 79 -9.500C92 -9.500 98 -8 107 -5.800" stroke="#55565e" stroke-width="4.400"/><path d="M0 0H36C56 0 60 -9.500 79 -9.500C92 -9.500 98 -8 107 -5.800" stroke="#d3d4d9" stroke-width="2.800"/><path d="M0 -.6H36C56 -.6 60 -10.100 79 -10.100C92 -10.100 98 -8.600 107 -6.400" stroke="#fff" stroke-width=".9"/></g>
+      <g transform="translate(107 -5.800) rotate(13)"><rect x="-4" y="-3.200" width="7" height="6.400" rx="1.200" fill="url(#tube)"/><path d="M3 -5.500H22L27.500 -2.500V3L22 5.500H3Z" fill="#26262b"/><path d="M3 -5.500H22L27.500 -2.500" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/><rect class="second paint" x="12" y="-4" width="13" height="8" rx="1.500"/><path d="M14 5.500C14 11 17 12.500 21 12" fill="none" stroke="#c9cad0" stroke-width="1.600" stroke-linecap="round"/></g>
+    </g></g>
+    <circle r="9" fill="url(#steel)"/><circle r="4.200" fill="#2c2d32"/><circle cx="-1" cy="-1.200" r="1.300" fill="#fff" fill-opacity=".7"/>
+  </g>
+  <g transform="translate(29 197)"><circle class="body paint" r="6.500"/><circle r="6.500" fill-opacity=".3"/><circle r="4.200" fill="#55565e"/><g id="lamp" fill="var(--accent)"><circle r="4.200"/><circle r="2.400" fill="#fff" fill-opacity=".6"/><circle r="11" fill-opacity=".26"/></g></g>
+</svg>
+<div class="info">
+  <div id="sleeve"><img data-cover alt="" hidden><i></i></div>
+  <div class="title" data-title>Tuning in</div>
+  <div class="artist" data-artist></div>
+  <div class="foot"><svg class="logo" style="visibility:hidden" viewBox="3.4 .9 87.2 87.2" role="img" aria-label="Spotify"><path d="M48.73 1.31C24.69 .36 4.42 18.93 3.47 42.79C2.51 66.64 21.23 86.75 45.27 87.7C69.32 88.64 89.58 70.07 90.54 46.22C91.49 22.36 72.77 2.25 48.73 1.31ZM67.12 64.64C66.58 65.59 65.52 66.06 64.5 65.92C64.18 65.87 63.87 65.77 63.57 65.61C57.81 62.35 51.54 60.24 44.92 59.31C38.3 58.39 31.68 58.71 25.24 60.26C23.84 60.6 22.44 59.75 22.1 58.36C21.76 56.97 22.62 55.58 24.01 55.24C31.09 53.53 38.37 53.18 45.64 54.2C52.92 55.21 59.81 57.54 66.15 61.12C67.4 61.82 67.83 63.4 67.12 64.64ZM72.85 53.29C71.96 54.92 69.9 55.53 68.26 54.65C61.53 51.03 54.23 48.66 46.58 47.59C38.93 46.52 31.26 46.81 23.78 48.44C23.37 48.53 22.97 48.54 22.58 48.49C21.22 48.3 20.06 47.3 19.75 45.89C19.35 44.08 20.5 42.29 22.32 41.89C30.6 40.08 39.07 39.76 47.52 40.94C55.97 42.12 64.03 44.74 71.48 48.74C73.13 49.62 73.73 51.65 72.85 53.29ZM79.19 40.5C78.36 42.09 76.62 42.92 74.92 42.68C74.46 42.62 74.01 42.48 73.58 42.25C65.73 38.2 57.28 35.53 48.46 34.3C39.64 33.07 30.77 33.33 22.11 35.08C19.86 35.53 17.66 34.09 17.2 31.85C16.75 29.62 18.2 27.44 20.45 26.99C30.05 25.05 39.86 24.77 49.62 26.13C59.38 27.48 68.73 30.45 77.42 34.93C79.46 35.98 80.25 38.48 79.19 40.5Z"/></svg><span id="time"></span></div>
+</div>
+</a>
+<script type="module">
+import { listen, fill, everyFrame, stamp, words } from '/live.js';
+
+const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const [X, Y] = [130, 110], [PX, PY] = [250, 42], ARM = 132, OUTER = 87, INNER = 43, PARKED = 115, REACH = Math.hypot(PX - X, PY - Y), RINGS = 23;
+/** How far the arm turns to put the needle this far from the centre of the record. */
+const swing = (radius) => ((Math.atan2(Y - PY, X - PX) - Math.acos((REACH ** 2 + ARM ** 2 - radius ** 2) / (2 * REACH * ARM))) * 180) / Math.PI;
+
+// The light lies across the grooves, so it stays where it is while the record turns.
+const point = (angle, r) => `${r * Math.cos((angle * Math.PI) / 180)} ${r * Math.sin((angle * Math.PI) / 180)}`;
+for (const [angle, share] of [[-40, 1], [140, 1], [62, 0.4], [242, 0.4]]) for (let i = 0; i < 9; i++) {
+  const half = 2 + i * i * 0.31;
+  $('light').insertAdjacentHTML('beforeend', `<path transform="rotate(${angle})" fill-opacity="${0.034 * share}" d="M${point(-half, 37)}L${point(-half, 92)}A92 92 0 0 1 ${point(half, 92)}L${point(half, 37)}A37 37 0 0 0 ${point(-half, 37)}Z"/>`);
+}
+
+/** Loud passages are cut wider than quiet ones, so every song has a record of its own. */
+function cut(words) {
+  let seed = [...words].reduce((sum, letter) => Math.imul(sum ^ letter.codePointAt(0), 16777619), 2166136261);
+  $('grooves').innerHTML = Array.from({ length: RINGS }, (_, i) => {
+    seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + i | 0;
+    return `<circle class="groove" r="${OUTER - ((OUTER - INNER) * i) / (RINGS - 1)}" stroke-width="${0.55 + 1.05 * ((seed >>> 0) / 2 ** 32) ** 1.4}"/>`;
+  }).join('');
+}
+
+/** As many whole words as fit on the label. */
+const short = (words, most) => (words.length <= most ? words : (words.slice(0, most + 1).replace(/[\s([{&,-]+\S*$/u, '') || words).slice(0, most).toWellFormed());
+
+const turning = (id, ms) => $(id).animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: ms, iterations: Infinity });
+const motor = [turning('spin', 1800), turning('dots', 46000)]; // 33 and a third a minute; the dots under the lamp barely creep
+motor.forEach((part) => (part.playbackRate = 0));
+
+let now, ready = false, speed = 0, radius = PARKED, change = 0, first = true;
+
+async function changeRecord() {
+  const mine = ++change, swap = !still && !first;
+  first = ready = false;
+  const move = (from, to, ms, easing) => $('record').animate([{ opacity: from, transform: `scale(${1.08 - 0.08 * from})` }, { opacity: to, transform: `scale(${1.08 - 0.08 * to})` }], { duration: ms, easing, fill: 'forwards' }).finished;
+  if (swap) {
+    await new Promise((done) => setTimeout(done, 800)); // the arm goes back first
+    await move(1, 0, 420, 'ease-in');
+  }
+  if (mine !== change) return; // the next song came while this one was being fetched
+  const { title, artist } = words(now);
+  fill(now);
+  cut(title + artist);
+  [$('over-label').textContent, $('under-label').textContent] = [short(title, 24), short(artist, 26)];
+  $('length').textContent = now.duration_ms ? stamp(now.duration_ms) : '';
+  if (swap) await move(0, 1, 560, 'cubic-bezier(.2,.7,.2,1)');
+  if (mine === change) ready = true;
+}
+
+listen((next) => {
+  now = next;
+  document.documentElement.dataset.state = now.state;
+  if (now.isNew) changeRecord();
+  else if (ready) fill(now);
+});
+
+let before = performance.now();
+everyFrame(() => {
+  const passed = Math.min((performance.now() - before) / 1000, 0.1);
+  before = performance.now();
+  if (!now) return;
+  const on = ready && (now.state === 'playing' || now.state === 'paused'), lifted = !(on && now.state === 'playing');
+  radius += ((on ? OUTER + (INNER - OUTER) * now.share() : PARKED) - radius) * (still ? 1 : 1 - Math.exp(-passed * 5)); // the arm swings, never jumps
+  document.querySelectorAll('.arm').forEach((arm) => arm.setAttribute('transform', `rotate(${swing(radius)})`));
+  $('shadow').setAttribute('transform', `translate(${250 + (lifted ? 5 : 2.5)} ${42 + (lifted ? 8 : 4)})`);
+  $('shadow').setAttribute('opacity', lifted ? 0.2 : 0.38);
+  document.querySelectorAll('.groove').forEach((ring, i) => ring.classList.toggle('heard', on && now.share() >= i / (RINGS - 1)));
+  // A real platter takes a moment to get up to speed, and to stop.
+  speed += ((lifted ? 0 : 1) - speed) * (1 - Math.exp(-passed * 2.2));
+  motor.forEach((part) => (part.playbackRate = still ? 0 : speed));
+  const clock = now.duration_ms && now.progress_ms != null && now.state !== 'last' ? `${stamp(now.at())} of ${stamp(now.duration_ms)}` : '';
+  const line = [words(now).status, clock].filter(Boolean).join(' ');
+  if ($('time').textContent !== line) $('time').textContent = line;
+});
+</script>
+</body>
+</html>

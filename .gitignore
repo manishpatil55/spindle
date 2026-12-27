@@ -1,8 +1,15 @@
-#MacOS
+# macOS
 .DS_Store
 
-# Environment variables
+# Keys
 .env
 
-# Pycache
-__pycache__
+# Node
+node_modules
+
+# Made by app/mac/build.sh and app/build.js
+app/mac/build
+dist
+
+# Vercel
+.vercel

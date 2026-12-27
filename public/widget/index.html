@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now playing</title>
+<style>
+html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default }
+#stage { display: grid; width: 100vw }
+#stage > svg { grid-area: 1 / 1; display: block; width: 100%; height: auto }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+import { follow } from '/listen.js';
+import { rename, swap } from '/wash.js';
+// One widget, kept up to date by the app on this computer, and moved by the sound it hears.
+const stage = document.getElementById('stage'), look = location.search;
+let turn = 0, small = 0, sized = false;
+
+async function draw(flows) {
+  const latest = ++turn;
+  const text = await fetch(`/api/spotify${look}`).then((answer) => answer.text()).catch(() => null);
+  if (!text || latest !== turn) return;
+  const next = document.importNode(new DOMParser().parseFromString(rename(text, latest), 'image/svg+xml').documentElement, true);
+  if (next.nodeName !== 'svg') return;
+  const w = Number(next.getAttribute('width')), h = Number(next.getAttribute('height'));
+  swap(stage, next, flows);
+  if (own && !sized) { // the window's own size includes its title bar
+    sized = true;
+    resizeTo(outerWidth, Math.round((innerWidth * h) / w) + outerHeight - innerHeight);
+  }
+  window.webkit?.messageHandlers?.size?.postMessage({ w, h });
+  document.title = next.getAttribute('aria-label');
+}
+
+// The sound comes thirty times a second; the picture eases between, falling slower than it rises.
+let heard = null, last = 0;
+const levels = new Float32Array(16);
+const mean = (from, to) => levels.slice(from, to).reduce((a, b) => a + b, 0) / (to - from);
+function frame(at) {
+  const live = heard && at - last < 1500;
+  stage.classList.toggle('live', Boolean(live));
+  if (live) {
+    for (let i = 0; i < 16; i++) {
+      levels[i] += (heard[i] / 100 - levels[i]) * (heard[i] / 100 > levels[i] ? 0.6 : 0.16);
+      stage.style.setProperty(`--b${i}`, levels[i].toFixed(3));
+    }
+    for (const [name, from, to] of [['bass', 0, 4], ['mid', 5, 10], ['treble', 10, 16], ['level', 0, 16]]) stage.style.setProperty(`--${name}`, mean(from, to).toFixed(3));
+  }
+  small = live ? requestAnimationFrame(frame) : 0;
+}
+
+let song = null;
+const own = new URLSearchParams(look).get('window'); // in a browser window of its own, on Windows and Linux
+const act = {
+  now(now) {
+    const key = `${now.title}\n${now.artist}`;
+    draw(song !== null && song !== key);
+    song = key;
+  },
+  sound(bands) {
+    heard = bands;
+    last = performance.now();
+    small ||= requestAnimationFrame(frame);
+  },
+  desk(widgets) { if (own && !widgets.some((one) => one.id === own)) close(); },
+  bye() { if (own) close(); },
+  none() { if (song === null) draw(); }, // not in the app: a still picture is better than none
+};
+follow((kind, value) => act[kind](value));
+</script>
+</body>
+</html>

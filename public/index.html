@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spindle</title>
+<meta name="description" content="Widgets that show what you're playing on Spotify, on any device, on your desktop, your website and your GitHub README.">
+<link rel="stylesheet" href="/gallery.css">
+</head>
+<body>
+<header>
+  <strong>Spindle</strong>
+  <a href="https://github.com/manishpatil55/spindle">Code on GitHub</a>
+</header>
+
+<main>
+<section class="top">
+  <div>
+  <h1>Your music, on display</h1>
+  <div class="intro">
+    <p class="lead">Play Spotify on any device, and Spindle shows the song on your desktop, your website or your README. Every song changes the look: its colours come from the cover, and it moves with the music.</p>
+    <div class="get" id="get">
+      <div class="tabs" role="tablist" aria-label="Your computer">
+        <button type="button" role="tab" data-system="mac" aria-selected="true">Mac</button><button type="button" role="tab" data-system="windows" aria-selected="false">Windows</button><button type="button" role="tab" data-system="linux" aria-selected="false">Linux</button>
+      </div>
+      <div class="command"><code id="command"></code><button type="button" id="copy-command">Copy</button></div>
+      <p id="after"></p>
+    </div>
+    <div class="now" id="now" hidden>
+      <p><span id="now-state"></span><b id="now-title"></b><span id="now-artist"></span></p>
+      <p class="linked" id="linked" hidden><span id="linked-say"></span><button type="button" id="unlink">Disconnect</button></p>
+      <details id="link">
+        <summary>Connect your Spotify</summary>
+        <p>Music on this computer shows by itself; videos and podcasts are left out. Connect your account to see what plays on your phone or speaker too.</p>
+        <details id="direct" name="way" open>
+        <summary>With your own Spotify app</summary>
+        <p>Straight from Spotify, the moment a song starts. Since March 2026 Spotify allows this only if the owner of the app has Premium. The owner can be a friend, who then adds you under User Management.</p>
+        <ol>
+          <li>Open your app in the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify dashboard</a>, or create one with Web API ticked.</li>
+          <li>In its settings, add this Redirect URI and save:<br><code id="redirect"></code> <button type="button" id="copy-redirect">Copy</button></li>
+          <li>Copy its Client ID here. The secret is not needed.
+            <form id="connect"><input name="id" aria-label="Client ID" placeholder="Client ID" autocomplete="off" spellcheck="false" required><button>Connect</button></form></li>
+        </ol>
+        </details>
+        <details id="free" name="way">
+        <summary>Without Premium</summary>
+        <p>ListenBrainz is a free, open music diary that follows your Spotify, and Spindle shows what it sees. Songs can show up late, and anyone can see your ListenBrainz page.</p>
+        <ol>
+          <li>Make an account at <a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">ListenBrainz</a>.</li>
+          <li>On its <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">music services</a> page, choose <b class="word">Record listening history</b> under Spotify.</li>
+          <li>Type your ListenBrainz name here.
+            <form id="diary"><input name="name" aria-label="ListenBrainz name" placeholder="ListenBrainz name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" required><button>Connect</button></form></li>
+        </ol>
+        </details>
+        <p id="link-say" role="status"></p>
+      </details>
+    </div>
+  </div>
+  </div>
+  <div>
+    <div class="hero" id="hero"></div>
+    <p class="note" id="note" role="status" hidden></p>
+  </div>
+</section>
+
+<div class="room">
+<nav class="groups" id="groups" aria-label="Kinds of theme"></nav>
+<div class="shelves" id="shelves"></div>
+<aside class="bench" id="bench" aria-label="Use this widget">
+  <div class="chosen"><h2 id="name"></h2><p id="about"></p></div>
+  <form class="options" id="options">
+    <label>Mode <select name="mode"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match the reader</option></select></label>
+    <label>Background <select name="ground"><option value="">From the cover</option><option value="colour">A colour</option><option value="none">None</option></select></label>
+    <input name="background_color" type="color" value="#14122b" aria-label="Background colour" hidden>
+    <label id="show" hidden>Songs <select name="show"><option value="recent">Recent</option><option value="top">Most played</option></select></label>
+  </form>
+  <div class="tabs places" role="tablist" aria-label="Where to use it" id="places">
+    <button type="button" role="tab" data-place="desktop">Desktop</button><button type="button" role="tab" data-place="readme">README</button><button type="button" role="tab" data-place="website">Website</button>
+  </div>
+  <div class="use">
+    <pre class="code" id="code" tabindex="0" aria-label="Code to copy"></pre>
+    <p class="say" id="say"></p>
+    <button class="go" id="go" type="button"></button>
+    <button class="stop" id="stop" type="button" hidden>Stop sharing</button>
+  </div>
+</aside>
+</div>
+
+<section class="more">
+  <h2>A record player for a second screen</h2>
+  <p>It fills the whole screen, and changes the record when your song changes. <a href="/turntable/" id="turntable">Open the Turntable</a></p>
+</section>
+<footer>Made by <a href="https://github.com/manishpatil55">Manish Patil</a>. Not made by or affiliated with Spotify, Apple or any phone maker. Your songs stay on your computer unless you share them. The example songs and covers are invented.</footer>
+</main>
+
+<script type="module" src="/gallery.js"></script>
+</body>
+</html>

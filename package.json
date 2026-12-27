@@ -1,0 +1,30 @@
+{
+  "name": "spindle",
+  "version": "1.0.0",
+  "description": "Widgets that show what you're playing, from any player, on your desktop, your sites and your README.",
+  "type": "module",
+  "license": "Unlicense",
+  "private": true,
+  "bin": {
+    "spindle": "app/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node app/dev.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "release": "node tools/release.js"
+  },
+  "dependencies": {
+    "jpeg-js": "0.4.4"
+  },
+  "devDependencies": {
+    "saxes": "^6.0.0"
+  },
+  "files": [
+    "app",
+    "src",
+    "public"
+  ]
+}
