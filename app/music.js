@@ -20,6 +20,12 @@ export function isMusic(now) {
   return is(OTHERS) ? false : album || (is(PLAYERS) && !is(BROWSERS));
 }
 
+/** Whether it goes into the owner's ListenBrainz: only from a music player, and not from Spotify, which that follows by itself. */
+export function mayLog(now) {
+  const { is } = about(now);
+  return is(PLAYERS) && !is(BROWSERS) && !is(OTHERS) && !/spotify|ncspot|psst/i.test(`${now.app} ${now.player ?? ''}`);
+}
+
 /** Whether it may leave this computer as well: not from a program nobody here has heard of. */
 export function mayShare(now) {
   const { is } = about(now);

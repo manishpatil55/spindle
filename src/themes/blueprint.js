@@ -20,10 +20,10 @@ export default {
       + line('M46 124H222M132 41V207', 0.8, 'stroke-dasharray="14 4 3 4" stroke-opacity=".75"')
       + line('M185 177L198 191', 0.9) + s.text('33⅓', 'hand', 19, 200, 203, { fill: ink })
       + `<g transform="translate(132 124)"><path d="M0 0V-68" stroke="${lit.accent}" stroke-width="1.500" ${s.spin(1.8)}/></g>`
-      + line(`M${from} 222V274M${from + wide} 222V274`, 0.9)
+      + (s.resting ? '' : line(`M${from} 222V274M${from + wide} 222V274`, 0.9)
       + line(`M${from} 262H${from + wide}`, 0.9, 'stroke-opacity=".5"') + `<path d="${arrow(from, 1)}${arrow(from + wide, -1)}" fill="${ink}"/>`
       + `<g transform="translate(${from} 0)"><rect y="260.500" width="${wide}" height="3" fill="${lit.accent}" ${s.along((share) => `transform:scaleX(${n(share, 4)})`)}/></g>`
-      + `<g ${s.along((share) => `transform:translateX(${n(wide * share)}px)`)}><path d="M${from} 238V270" stroke="${lit.accent}" stroke-width="1.500"/></g>`
+      + `<g ${s.along((share) => `transform:translateX(${n(wide * share)}px)`)}><path d="M${from} 238V270" stroke="${lit.accent}" stroke-width="1.500"/></g>`)
       + (s.playing ? s.clock('hand', 23, from + 2, 287, { fill: ink }) : s.text(s.status, 'hand', 23, from + 2, 287, { fill: ink })) + s.text(s.total, 'hand', 23, from + wide - 2, 287, { fill: ink, anchor: 'end' })
       + line('M304 34H460V214H304ZM304 124H460M304 170H460', 1.5)
       + s.wrap(s.title, 'hand', 29, 138, 3).map((words, i) => s.text(words, 'hand', 29, 313, 62 + i * 25, { fill: ink })).join('')

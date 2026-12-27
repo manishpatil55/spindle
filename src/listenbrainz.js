@@ -27,13 +27,13 @@ function song({ track_metadata: { track_name, artist_name, release_name, additio
 const same = (a, b) => a.title === b.title && a.artist === b.artist;
 
 export class ListenBrainz extends Source {
-  #name;
+  #name; #skip;
   #art = new Map();
 
-  /** It often takes 2 to 6 seconds to answer. */
-  constructor({ name, patience = 9 * SECOND, ...rest }) {
+  /** It often takes 2 to 6 seconds to answer. `skip(listen)` leaves out a song that is on. */
+  constructor({ name, skip = () => false, patience = 9 * SECOND, ...rest }) {
     super({ ...rest, patience, problems: PROBLEMS, fresh: { now: 8 * SECOND, plays: 30 * SECOND } });
-    this.#name = name;
+    [this.#name, this.#skip] = [name, skip];
   }
 
   async now() { return (await this.remember('now', () => this.#readNow()))[0]; }
@@ -55,7 +55,7 @@ export class ListenBrainz extends Source {
   async #readNow() {
     const before = this.recent(1).catch((problem) => problem); // asked at once, to be ready if nothing is on
     const [on] = await this.#get('playing-now');
-    if (on) return this.#withCover({ state: 'playing', ...song(on), playedAt: null });
+    if (on && !this.#skip(on)) return this.#withCover({ state: 'playing', ...song(on), playedAt: null });
     const found = await before;
     if (!Array.isArray(found)) throw found;
     const [last] = found;

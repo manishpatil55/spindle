@@ -4,10 +4,13 @@ import { swap } from '/wash.js';
 
 const $ = (id) => document.getElementById(id);
 const EXAMPLES = ['night-bus', 'slow-elevator', 'tiger', 'salt-flats'], TURN = 9000, ASK = 15_000; // milliseconds
+// Until the first release, from its code. After it: `brew install manishpatil55/tap/spindle && spindle`,
+// and on Windows `irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex`.
+const CODE = 'git clone https://github.com/manishpatil55/spindle.git; cd spindle; npm install; node app/cli.js';
 const INSTALL = {
-  mac: ['brew install manishpatil55/tap/spindle && spindle', 'Update it any time with brew upgrade spindle.'],
-  windows: ['irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex', 'Paste it into PowerShell. Run it again to update, or use spindle update.'],
-  linux: ['brew install manishpatil55/tap/spindle && spindle', 'Needs playerctl or systemd, which most desktops have.'],
+  mac: [CODE, 'Needs Node 22 or later, and Apple\'s command line tools: xcode-select --install.'],
+  windows: [CODE, 'Paste it into PowerShell. Needs Git and Node 22 or later.'],
+  linux: [CODE, 'Needs Git, Node 22 or later, and playerctl or systemd, which most desktops have.'],
 };
 const form = $('options');
 const get = (address) => fetch(address).then((answer) => answer.json());
@@ -129,10 +132,10 @@ const examples = EXAMPLES.map((slug) => [slug, () => get(`/api/now-playing?demo=
 let example = '', song = null, turns = 0;
 
 function show(now) {
-  const mine = local && app.account?.on && now?.state === 'last'; // your own last song is better than an example
+  const mine = now?.state === 'last' && (!local || app.account?.on); // a real last song is better than an example
   const on = now?.state === 'playing' || now?.state === 'paused' || mine;
   $('note').hidden = on && !mine;
-  if (mine) $('note').textContent = 'This is the last song you played. The next one takes over.';
+  if (mine) $('note').textContent = local ? 'This is the last song you played. The next one takes over.' : 'Nothing is playing right now. This is the last song that was.';
   if (!on) {
     $('note').textContent = local ? app.problem || `These are example songs. ${app.account?.on ? 'Play Spotify on any device' : 'Connect your Spotify'}, and your music takes over.` : 'Nothing is playing here right now, so these are example songs.';
     if (!turns) { turns = setInterval(turn, TURN); turn(); }
@@ -263,9 +266,11 @@ $('stop').addEventListener('click', async () => {
 
 /** Spotify's account, for music that plays on another device. */
 function drawAccount() {
-  const { on, id, listenbrainz, redirect, problem } = app.account;
+  const { on, id, listenbrainz, writes, redirect, problem } = app.account;
   $('linked').hidden = !on;
   $('linked-say').textContent = on ? problem || (listenbrainz ? `Following ${listenbrainz} on ListenBrainz` : 'Your Spotify is connected') : '';
+  $('writes').hidden = !writes;
+  $('write').hidden = !listenbrainz || writes || /no member/.test(problem || '');
   $('link').hidden = on && !/Connect again|Client ID|no member/.test(problem || '');
   $('link').open ||= !$('link').hidden;
   if (listenbrainz) $('free').open = true; // the way that is in use
@@ -287,6 +292,19 @@ $('diary').addEventListener('submit', async (event) => {
     $('link-say').textContent = (await answer.text?.()) || 'That did not work. Is Spindle still running?';
   }
 });
+$('token').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  $('write-say').textContent = 'Asking ListenBrainz';
+  try {
+    app.account = await post('/api/account', { token: event.target.elements.token.value });
+    event.target.reset();
+    [$('write').open, $('write-say').textContent] = [false, ''];
+    drawAccount();
+  } catch (answer) {
+    $('write-say').textContent = (await answer.text?.()) || 'That did not work. Is Spindle still running?';
+  }
+});
+$('unwrite').addEventListener('click', async () => { app.account = await post('/api/account', { token: '' }).catch(() => app.account); drawAccount(); });
 $('connect').addEventListener('submit', async (event) => {
   event.preventDefault();
   try {

@@ -20,7 +20,7 @@ export default {
     const times = Array.from({ length: Math.ceil(length / step) }, (_, i) => i * step).filter((t) => length - t > step * 0.35 || !t);
     const stops = [...times, length].map((time, i, all) => {
       const share = time / length, [x, y] = spot(share), end = !i || i === all.length - 1;
-      return `<circle cx="${n(x)}" cy="${n(y)}" r="${end ? 8.5 : 6}" stroke-width="3.500" fill="${c.body}" ${s.when(share, `stroke:${c.soft}`, `stroke:${c.accent}`)}/>${s.text(stamp(time), 'bold', 12, x, y + 27, { fill: end ? c.ink : c.soft, anchor: 'middle' })}`;
+      return `<circle cx="${n(x)}" cy="${n(y)}" r="${end ? 8.5 : 6}" stroke-width="3.500" fill="${c.body}" ${s.when(share, `stroke:${c.soft}`, `stroke:${c.accent}`)}/>${s.length ? s.text(stamp(time), 'bold', 12, x, y + 27, { fill: end ? c.ink : c.soft, anchor: 'middle' }) : ''}`;
     }).join('');
     const train = s.along((share) => { const [x, y] = spot(share); return `transform:translate(${n(x)}px,${n(y)}px)`; }, BENDS);
     return s.body({ round: 10 })

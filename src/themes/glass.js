@@ -16,8 +16,8 @@ export default {
       + s.cover(28, 26, 68, 8)
       + s.text(s.title, 'strong', 19, 112, 55, { room: 218, fill: c.ink }) + s.text(s.artist, 'system', 15.5, 112, 78, { room: 250, fill: c.soft })
       + s.logo(346, 28, 26, c.ink)
-      + `<rect ${track} fill="${c.ink}" fill-opacity=".22"/><clipPath id="track"><rect ${track}/></clipPath>`
-      + `<g clip-path="url(#track)">${s.playing && !s.length ? `<rect ${track} fill="${c.ink}"/>` : `<rect x="-316" y="112" width="344" height="8" fill="${c.ink}" ${s.along((share) => `transform:translateX(${n(344 * share)}px)`)}/>`}</g>`
+      + (s.resting ? '' : `<rect ${track} fill="${c.ink}" fill-opacity=".22"/><clipPath id="track"><rect ${track}/></clipPath>`
+      + `<g clip-path="url(#track)">${s.playing && !s.length ? `<rect ${track} fill="${c.ink}"/>` : `<rect x="-316" y="112" width="344" height="8" fill="${c.ink}" ${s.along((share) => `transform:translateX(${n(344 * share)}px)`)}/>`}</g>`)
       + (s.playing
         ? s.clock('system', 12.5, 28, 142, { fill: c.soft }) + s.text(s.total, 'system', 12.5, 372, 142, { fill: c.soft, anchor: 'end' })
         : s.text(s.status, 'system', 12.5, 28, 142, { room: 300, fill: c.soft }));

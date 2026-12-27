@@ -89,14 +89,17 @@ $lastCover = $null
 $trouble = ''
 
 # A song names its album and a video does not. The app decides what is music (app/music.js); this only
-# picks who to tell it about: a song that plays, then one that is paused, then anything else. Of
+# picks who to tell it about: a song that plays, Spotify's if several do, then one that is paused, then anything else. Of
 # equals, the one Windows would send the media keys to.
 function Rank($session, $current) {
     $about = try { Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties]) } catch { $null }
     if (-not $about -or -not $about.Title) { return 0 }
     $app, $rank = [string]$session.SourceAppUserModelId, 1
-    if ($about.AlbumTitle -or $app -like '*Spotify*' -or $app -like '*AppleMusic*') { $rank += 4 }
-    if ("$($session.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing') { $rank += 2 }
+    if ($about.AlbumTitle -or $app -like '*Spotify*' -or $app -like '*AppleMusic*') { $rank += 8 }
+    if ("$($session.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing') {
+        $rank += 4
+        if ($app -like '*Spotify*') { $rank += 2 } # when several play
+    }
     if ($current -and $app -eq $current.SourceAppUserModelId) { $rank += 1 }
     $rank
 }

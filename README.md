@@ -1,6 +1,6 @@
 # Spindle
 
-Widgets that show what you're playing on Spotify, on your desktop, your website and your GitHub README. Play on your phone, your laptop or a speaker: Spindle follows your account, so the device doesn't matter. It also shows other players on your computer, such as Apple Music, YouTube and VLC. It only shows your music: it never plays, pauses or skips anything.
+Widgets that show what you're playing on Spotify, on your desktop, your website and your GitHub README. Play on your phone, your laptop or a speaker: Spindle follows your account, so the device doesn't matter. It also shows other players on your computer, such as Apple Music, TIDAL and VLC. It only shows your music: it never plays, pauses or skips anything.
 
 <p>
 <img src="docs/previews/dynamic.svg" width="49%" alt="The player of an Android phone, lit in the colours of the cover, with a wavy progress line">
@@ -11,9 +11,22 @@ Widgets that show what you're playing on Spotify, on your desktop, your website 
 
 The first one, Pixel, is the default. It has the measures, the wave and the colours of the player on a Google phone. When the song changes, the new colours spread from the cover over the old ones.
 
-Every moving part means something. The needle crosses the record in exactly the length of the song, the candle burns down by a mark a minute, and the plant flowers when the song ends. Colours come from the cover, so every song changes the look.
+Every moving part means something. The needle crosses the record in exactly the length of the song, the candle burns down by a mark a minute, and the train on the metro map reaches the last stop as the song ends. Colours come from the cover, so every song changes the look.
 
 ## Install
+
+The first release is not out yet, so for now run Spindle from its code. You need [Node](https://nodejs.org) 22 or later, and on a Mac also Apple's command line tools (`xcode-select --install`).
+
+```bash
+git clone https://github.com/manishpatil55/spindle.git
+cd spindle
+npm install
+node app/cli.js
+```
+
+Where this page says `spindle`, type `node app/cli.js` in that folder.
+
+Once the first release is out, these will do it:
 
 **Mac**
 
@@ -33,9 +46,9 @@ irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/ins
 brew install manishpatil55/tap/spindle && spindle
 ```
 
-Without Homebrew, take the single file from the [latest release](https://github.com/manishpatil55/spindle/releases/latest).
+Without Homebrew, take the single file from the [releases](https://github.com/manishpatil55/spindle/releases).
 
-`spindle` opens a page with all the themes. Pick one, press **Put on desktop**, and drag it where you want it.
+Spindle opens a page with all the themes. Pick one, press **Put on desktop**, and drag it where you want it.
 
 ## Connect your Spotify
 
@@ -45,11 +58,13 @@ Music on your computer shows by itself, Spotify's app included. Only music does:
 
 **Without Premium.** [ListenBrainz](https://listenbrainz.org) is a free, open music diary that follows your Spotify, and Spindle shows what it sees. Songs can show up late, there is no position in the song, and your ListenBrainz page is public. Spotify wants you to connect it there again every 6 months.
 
-Other players on your computer need no account.
+**Apple Music.** On your computer it shows by itself, like every other player there. To show it on your website and README too, connect ListenBrainz as above and choose **Add Apple Music from this computer** on Spindle's page. Spindle then adds what your music apps play to your ListenBrainz, except Spotify, which is there already. A song counts once half of it, or 4 minutes, has played. On an iPhone, use an app that sends Apple Music to ListenBrainz. Songs in a browser are not added.
+
+**More than one player.** What plays is shown before what is paused, and Spotify when two play at once. When nothing plays, the song you heard last stays, without a time or a progress line.
 
 ## Update
 
-`brew upgrade spindle` on a Mac. `spindle update` on Windows, or with the single file on Linux. Then run `spindle` again.
+From the code: `git pull`, then `npm install`. After the first release: `brew upgrade spindle` on a Mac. `spindle update` on Windows, or with the single file on Linux. Then run `spindle` again.
 
 ## Themes
 

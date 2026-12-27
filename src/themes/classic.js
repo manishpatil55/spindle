@@ -20,7 +20,7 @@ export default {
       + `<g shape-rendering="crispEdges">${box(14, 38, 104, 104, '#808080', down)}${box(130, 38, 236, 104, night, down)}</g>` + s.cover(16, 40, 100) + s.logo(328, 50, 24, '#fff')
       + s.text(s.title, 'crt', 27, 142, 66, { room: 172, fill: green }) + s.text(s.artist, 'crt', 19, 142, 87, { room: 172, fill: green })
       + s.time('crt', 19, 142, 130, { fill: green, room: 212 })
-      + `<g shape-rendering="crispEdges">${box(14, 154, 352, 22, '#fff', down)}${range(blocks, (i) => `<rect x="${18 + i * 13.8}" y="158" width="11.500" height="14" ${s.when(i / blocks, `fill:${GREY};fill-opacity:0`, `fill:${s.on('#ffffff', 'light').accent};fill-opacity:1`, 0.05)}/>`)}</g>`
+      + (s.resting ? '' : `<g shape-rendering="crispEdges">${box(14, 154, 352, 22, '#fff', down)}${range(blocks, (i) => `<rect x="${18 + i * 13.8}" y="158" width="11.500" height="14" ${s.when(i / blocks, `fill:${GREY};fill-opacity:0`, `fill:${s.on('#ffffff', 'light').accent};fill-opacity:1`, 0.05)}/>`)}</g>`)
       + s.text({ playing: 'Playing', paused: 'Paused', last: s.status, off: 'Ready' }[s.now.state], 'medium', 12, 16, 191, { fill: '#000' }) + s.text(s.album, 'medium', 12, 364, 191, { fill: '#000', anchor: 'end', room: 200 });
   },
 };

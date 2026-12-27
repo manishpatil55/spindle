@@ -76,7 +76,7 @@ async function run() {
   }
   const player = new Player({ files, start: () => spawn(reader[0], reader.slice(1), quiet) });
 
-  const share = sharing({ player, files, address: SITE }), account = follow({ player, files, home: HOME });
+  const share = sharing({ player, files, address: SITE }), account = follow({ player, files, home: HOME, version: VERSION });
 
   let desk, app;
   const stop = () => {
@@ -136,7 +136,7 @@ const commands = {
     if (!data.title) return console.log('Nothing is playing.');
     const colour = (code, words) => (process.stdout.isTTY && !process.env.NO_COLOR ? `\x1b[${code}m${words}\x1b[0m` : words), seconds = (data.progress_ms || 0) / 1000, long = (data.duration_ms || 0) / 1000, cells = 34, full = long ? Math.round((seconds / long) * cells) : 0;
     for (const [name, words] of [['title', colour(1, data.title)], ['artist', data.artist], ['album', data.album]]) if (words) console.log(`${name.padEnd(8)}${words}`);
-    console.log(data.is_playing ? `${stamp(seconds)} ${colour(33, '█'.repeat(full))}${'░'.repeat(cells - full)} ${long ? stamp(long) : ''}` : { paused: `Paused at ${stamp(seconds)}`, last: 'Last played' }[data.state]);
+    console.log(data.is_playing ? `${stamp(seconds)} ${colour(33, '█'.repeat(full))}${'░'.repeat(cells - full)} ${long ? stamp(long) : ''}` : { paused: 'Paused', last: 'Last played' }[data.state]);
   },
   async desk(theme = 'dynamic') {
     if (!Object.hasOwn(themes, theme)) fail(`There is no theme called ${theme}. These are: ${Object.keys(themes).join(' ')}`);

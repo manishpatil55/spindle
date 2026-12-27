@@ -30,7 +30,7 @@ export default {
       return d.reel(at, 76, DOT * 4, DOT * 7, (faces) => `<path d="${range(faces + 1, (i) => digit(i % faces, i * DOT * 7))}" fill="${c.ink}"/>`);
     }).join('') : s.text(s.playing ? 'Playing' : s.status, 'system', 14, LEFT, 98, { room: 160, fill: c.soft });
     const dots = 53, step = 236 / dots, row = range(dots, (i) => dot(LEFT + (i + 0.5) * step, 124, 1.5));
-    const line = s.resting ? `<path d="${row}" fill="${c.ink}" fill-opacity=".25"/>`
+    const line = s.resting ? ''
       : `<path d="${row}" fill="${c.ink}" fill-opacity=".25"/>${s.length ? s.reveal(LEFT, 120, 236, 8, `<path d="${row}" fill="${c.ink}"/>`) + `<g transform="translate(${LEFT} 124)"><g ${s.along((share) => `transform:translateX(${n(236 * share)}px)`)}><circle r="3.600" fill="${accent}"/></g></g>` : `<path d="${row}" fill="${c.ink}"/>`}`;
     return `<rect x=".5" y=".5" width="399" height="145" rx="24" fill="${s.bare ? 'none' : ground}" stroke="${s.edge || (s.bare ? 'none' : s.mode === 'light' ? '#dcdce0' : '#26262a')}"/>`
       + s.cover(18, 18, 110)

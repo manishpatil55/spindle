@@ -19,8 +19,8 @@ export default {
     return (s.bare ? '' : glass) + `<rect x=".5" y=".5" width="371" height="155" rx="28" fill="none" stroke="${s.edge || 'none'}"/>`
       + s.cover(30, 30, 96, 8)
       + s.text(s.title, 'strong', 18, 142, 47, { room: 196, fill: c.ink }) + s.text(s.artist, 'system', 14.5, 142, 69, { room: 196, fill: c.soft })
-      + `<rect ${track} fill="${c.ink}" fill-opacity=".25"/><clipPath id="line"><rect ${track}/></clipPath><g clip-path="url(#line)">`
-      + (s.playing && !s.length ? `<rect ${track} fill="${c.ink}"/>` : s.resting ? '' : `<g transform="translate(-54 0)"><rect y="86" width="196" height="4" rx="2" fill="${c.ink}" ${s.along((share) => `transform:translateX(${n(196 * share)}px)`)}/></g>`) + '</g>'
+      + (s.resting ? '' : `<rect ${track} fill="${c.ink}" fill-opacity=".25"/><clipPath id="line"><rect ${track}/></clipPath><g clip-path="url(#line)">`
+      + (s.playing && !s.length ? `<rect ${track} fill="${c.ink}"/>` : `<g transform="translate(-54 0)"><rect y="86" width="196" height="4" rx="2" fill="${c.ink}" ${s.along((share) => `transform:translateX(${n(196 * share)}px)`)}/></g>`) + '</g>')
       + s.logo(142, 102, 24, c.ink) + s.time('system', 12.5, 338, 119, { anchor: 'end', room: 156, fill: c.soft });
   },
 };

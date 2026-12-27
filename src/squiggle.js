@@ -16,16 +16,15 @@ const wave = (from, tall, waves, y = 0) => `M${n(from)} ${n(y - tall)}c${LONG / 
 
 /** `x` and `y` are where the line starts and its middle. Without a length, the wave fills it. */
 export function squiggle(s, { x, y, wide, colour }) {
+  if (s.resting) return '';
   const flat = (from, opacity = 1) => `<rect x="${n(from)}" y="${-THICK / 2}" width="${n(wide)}" height="${THICK}" fill="${colour}" fill-opacity="${opacity}"/>`;
   const at = (share) => `transform:translateX(${n(wide * share)}px)`;
   const place = (art) => `<g transform="translate(${n(x)} ${n(y)})">${art}</g>`;
-  if (s.resting) return place(flat(0, n(FAINT)));
 
   const thumb = `<g ${s.along(at)}><rect x="-2" y="-8" width="4" height="16" rx="2" fill="${colour}"/></g>`;
   // The part that was played, and the part to come: the same line, bright and faint.
   const both = (line) => `<clipPath id="rest"><rect y="-6" width="${n(wide)}" height="12"/></clipPath><g opacity="${n(FAINT)}" clip-path="url(#rest)"><g ${s.along(at)}><clipPath id="ahead"><rect y="-6" width="${n(wide)}" height="12"/></clipPath><g clip-path="url(#ahead)"><g ${s.along((share) => at(-share))}>${line}</g></g></g></g>`
     + s.reveal(-1, -6, wide + 1, 12, line);
-  if (!s.playing) return place(both(flat(0)) + thumb);
 
   // It goes by the clock on the wall, so a fresh drawing carries on where the last one was.
   const phase = (SPEED * (s.at_ / 1000)) % LONG;

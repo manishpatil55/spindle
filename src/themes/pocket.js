@@ -29,7 +29,7 @@ export default {
       + s.cover(31, 52, 72)
       + s.wrap(s.title, 'strong', 13, 92, 3).map((line, i) => s.text(line, 'strong', 13, 112, 64 + i * 15, { fill: '#16181e' })).join('')
       + s.text(s.artist, 'system', 12, 112, 122, { room: 90, fill: '#565b67' })
-      + `<rect x="31" y="136" width="170" height="8" rx="2" fill="#fff" stroke="#a9b1c0"/><linearGradient id="filled" x2="0" y2="1">${stop(0, '#8ec0f5')}${stop(0.5, '#3a7bd5')}${stop(1, '#5b9be8')}</linearGradient><g transform="translate(32 0)"><rect y="137" width="168" height="6" rx="1" fill="url(#filled)" ${s.along((share) => `transform:scaleX(${n(share, 4)})`)}/></g>`
+      + (s.resting ? '' : `<rect x="31" y="136" width="170" height="8" rx="2" fill="#fff" stroke="#a9b1c0"/><linearGradient id="filled" x2="0" y2="1">${stop(0, '#8ec0f5')}${stop(0.5, '#3a7bd5')}${stop(1, '#5b9be8')}</linearGradient><g transform="translate(32 0)"><rect y="137" width="168" height="6" rx="1" fill="url(#filled)" ${s.along((share) => `transform:scaleX(${n(share, 4)})`)}/></g>`)
       + (s.playing ? s.clock('system', 10.5, 31, 160, { fill: '#33363f' }) + s.text(s.total, 'system', 10.5, 201, 160, { fill: '#33363f', anchor: 'end' }) : s.text(s.status, 'system', 10.5, 31, 160, { room: 170, fill: '#33363f' }))
       + dish + s.logo(104, 219, 24, on.ink);
   },

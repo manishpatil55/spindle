@@ -80,7 +80,7 @@ export async function serve({ player, files, port, about = () => ({}), share, ac
   const quiet = player.on(async (kind, value) => {
     if (!listeners.size && !pages.size) return;
     if (kind === 'sound') return tell('sound', value.map((level) => Math.round(level * 100)));
-    say('now', await now());
+    if (kind === 'now') say('now', await now());
   });
 
   function changeDesk(want) {
@@ -105,6 +105,10 @@ export async function serve({ player, files, port, about = () => ({}), share, ac
     '/api/account': async (want) => {
       if (want.reload) { await account.reload(); return Response.json(account.status()); }
       if (want.listenbrainz !== undefined) return (await account.diary(String(want.listenbrainz).trim())) ? Response.json(account.status()) : plain('That is not a ListenBrainz name.', 400);
+      if (want.token !== undefined) {
+        const wrong = await account.write(String(want.token));
+        return wrong ? plain(wrong, 400) : Response.json(account.status());
+      }
       if (want.on === false) account.off();
       const address = want.on === false ? '' : account.start(String(want.id).trim());
       return address === null ? plain('That is not a Client ID. It has 32 letters and numbers.', 400) : Response.json({ ...account.status(), address });

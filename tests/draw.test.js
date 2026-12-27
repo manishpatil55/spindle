@@ -68,6 +68,11 @@ for (const [name, theme] of Object.entries(themes)) test(name, async (t) => {
     const resting = (svg) => svg.replace(/animation:[^";}]+/g, '').replace(/@keyframes.*/g, '');
     assert.notEqual(resting(early), resting(late));
   });
+  await t.test('a paused song has no line, no place and no time', () => {
+    const paused = (progress) => picture(name, { ...MOMENTS.paused, progress });
+    assert.equal(paused(20_000), paused(180_000));
+    for (const svg of [paused(50_000), picture(name, MOMENTS.last)]) assert.doesNotMatch(svg, />\d+:\d\d</);
+  });
   await t.test('uses the chosen border', () => {
     assert.ok(picture(name, MOMENTS.playing, { border: '#ff8801' }).includes('#ff8801'));
   });
@@ -103,7 +108,20 @@ test('every clock reel starts from zero and stops on the last second', () => {
   }
 });
 
+test('while paused, the dynamic card names the album where the line was', () => {
+  const has = (moment, over = {}) => picture('dynamic', { ...MOMENTS[moment], ...over }).includes('>Last Stop<');
+  assert.deepEqual([has('playing'), has('paused'), has('last')], [false, true, true]);
+  assert.equal(picture('dynamic', { ...MOMENTS.paused, title: 'Last Stop' }).split('>Last Stop<').length, 2, 'a single is not named twice');
+});
+test('a paused song leaves no empty line behind', () => {
+  const bars = (name, moment) => read(picture(name, MOMENTS[moment])).filter(({ name: tag, attributes: { width, height } }) => tag === 'rect' && width >= 160 && height <= 14).length;
+  for (const name of ['dynamic', 'coloros', 'oneui', 'frost', 'glass', 'line', 'pocket']) {
+    assert.ok(bars(name, 'playing') > 0, `${name} has a line`);
+    assert.deepEqual([bars(name, 'paused'), bars(name, 'last')], [0, 0], name);
+  }
+});
 test('a song without a length gets no invented time', () => {
+  assert.doesNotMatch(picture('metro', MOMENTS['no length']), />[1-9]:\d\d</);
   for (const name of Object.keys(themes)) {
     const svg = draw(name, { now: { state: 'playing', title: 'Stream', artist: 'Someone', duration: 0, progress: 0 }, cover: COVER });
     assert.doesNotMatch(svg, /NaN|Infinity|undefined/, name);

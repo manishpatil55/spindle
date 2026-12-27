@@ -30,6 +30,17 @@
     <div class="now" id="now" hidden>
       <p><span id="now-state"></span><b id="now-title"></b><span id="now-artist"></span></p>
       <p class="linked" id="linked" hidden><span id="linked-say"></span><button type="button" id="unlink">Disconnect</button></p>
+      <p class="linked" id="writes" hidden><span>Music apps on this computer are added to it</span><button type="button" id="unwrite">Turn off</button></p>
+      <details id="write" hidden>
+        <summary>Add Apple Music from this computer</summary>
+        <p>Your website and README can show what you play here in Apple Music and other music apps. Spindle adds those songs to your ListenBrainz, where anyone can see them. Spotify is left out, because ListenBrainz follows it by itself.</p>
+        <ol>
+          <li>Copy your user token from your <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">ListenBrainz settings</a>.</li>
+          <li>Paste it here. It is kept only on this computer.
+            <form id="token"><input name="token" type="password" aria-label="User token" placeholder="User token" autocomplete="off" spellcheck="false" maxlength="200" required><button>Turn on</button></form></li>
+        </ol>
+        <p id="write-say" role="status"></p>
+      </details>
       <details id="link">
         <summary>Connect your Spotify</summary>
         <p>Music on this computer shows by itself; videos and podcasts are left out. Connect your account to see what plays on your phone or speaker too.</p>

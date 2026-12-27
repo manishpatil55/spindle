@@ -70,11 +70,11 @@ typedef void (*GetClients)(dispatch_queue_t queue, void (^done)(NSArray *clients
 }
 
 /// A song names its album and a video does not. The app decides what is music (app/music.js); this only
-/// picks who to tell it about: a song that plays, then one that is paused, then anything else.
+/// picks who to tell it about: a song that plays, Spotify's if several do, then one that is paused, then anything else.
 - (int)rank {
     if (![[self get:@"Title"] length]) return 0;
-    BOOL song = [[self get:@"Album"] length] || [self.app isEqual:@"com.spotify.client"] || [self.app isEqual:@"com.apple.Music"];
-    return 1 + song * 4 + self.playing * 2 + self.first;
+    BOOL spotify = [self.app isEqual:@"com.spotify.client"], song = [[self get:@"Album"] length] || spotify || [self.app isEqual:@"com.apple.Music"];
+    return 1 + song * 8 + self.playing * (4 + spotify * 2) + self.first;
 }
 @end
 

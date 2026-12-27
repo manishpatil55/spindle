@@ -156,7 +156,7 @@ everyFrame(() => {
   const passed = Math.min((performance.now() - before) / 1000, 0.1);
   before = performance.now();
   if (!now) return;
-  const on = ready && (now.state === 'playing' || now.state === 'paused'), lifted = !(on && now.state === 'playing');
+  const on = ready && now.state === 'playing', lifted = !on; // paused, the arm goes back and no time is shown
   radius += ((on ? OUTER + (INNER - OUTER) * now.share() : PARKED) - radius) * (still ? 1 : 1 - Math.exp(-passed * 5)); // the arm swings, never jumps
   document.querySelectorAll('.arm').forEach((arm) => arm.setAttribute('transform', `rotate(${swing(radius)})`));
   $('shadow').setAttribute('transform', `translate(${250 + (lifted ? 5 : 2.5)} ${42 + (lifted ? 8 : 4)})`);
@@ -165,7 +165,7 @@ everyFrame(() => {
   // A real platter takes a moment to get up to speed, and to stop.
   speed += ((lifted ? 0 : 1) - speed) * (1 - Math.exp(-passed * 2.2));
   motor.forEach((part) => (part.playbackRate = still ? 0 : speed));
-  const clock = now.duration_ms && now.progress_ms != null && now.state !== 'last' ? `${stamp(now.at())} of ${stamp(now.duration_ms)}` : '';
+  const clock = now.state === 'playing' && now.duration_ms && now.progress_ms != null ? `${stamp(now.at())} of ${stamp(now.duration_ms)}` : '';
   const line = [words(now).status, clock].filter(Boolean).join(' ');
   if ($('time').textContent !== line) $('time').textContent = line;
 });

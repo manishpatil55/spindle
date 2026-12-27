@@ -86,12 +86,12 @@ export class Sheet {
     this.border = border || (this.bare ? 'none' : this.c.body);
     this.playing = now.state === 'playing';
     this.shown = songed;
-    this.resting = !songed || now.state === 'last'; // nothing is on: needles up, lamps out
+    this.resting = !this.playing; // needles up, lamps out, and no line: a paused song looks like the last one
     this.title = songed ? clean(now.title) || 'Untitled' : 'Nothing playing';
     this.artist = songed ? clean(now.artist) || 'Unknown artist' : 'Back soon';
     this.album = songed ? clean(now.album) : '';
-    this.length = (now.duration || 0) / 1000;
-    this.elapsed = Math.min((now.progress || 0) / 1000, this.length || Infinity);
+    this.length = this.playing ? (now.duration || 0) / 1000 : 0; // a song that does not play shows no time
+    this.elapsed = this.playing ? Math.min((now.progress || 0) / 1000, this.length || Infinity) : 0;
     this.part = this.length ? this.elapsed / this.length : 0;
     this.left = this.length ? Math.max(this.length - this.elapsed, 0.1) : 600;
     this.total = this.length ? stamp(this.length) : '';
@@ -102,7 +102,7 @@ export class Sheet {
     this.energy = between(now.energy, 0, 1) ?? 0.6;
     this.beat = 60 / this.tempo;
     const when = now.playedAt ? ago(Math.max(at - now.playedAt, 0)) : '', on = now.app === 'spotify' ? ' on Spotify' : '';
-    this.status = { playing: '', paused: this.length ? `Paused at ${stamp(this.elapsed)}` : 'Paused', last: `Played ${when}`.trim(), off: '' }[now.state];
+    this.status = { playing: '', paused: 'Paused', last: `Played ${when}`.trim(), off: '' }[now.state];
     this.brief = { playing: '', paused: 'Paused', last: when || 'Played', off: '' }[now.state];
     this.tip = songed ? `${this.title} by ${this.artist}${now.app === 'spotify' ? '. Listen on Spotify' : ''}` : '';
     this.label = songed

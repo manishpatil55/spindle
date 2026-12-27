@@ -38,8 +38,8 @@ input closes:
 ```
 
 `state` is `playing`, `paused` or `off`. `cover` is left out until it is known. Of several
-players a reader tells of the one with a song, as a video in front should not hide it, and
-`app/music.js` decides whether it is music: a known music player, or something that names its
+players a reader tells of the one with a song, as a video in front should not hide it, and of
+Spotify when several play. `app/music.js` decides whether it is music: a known music player, or something that names its
 album. Everything else counts as `off`. Nothing here can control a player. Readers: `app/mac/reader.pl`,
 `app/windows/reader.ps1`, `app/linux/reader.js`.
 
@@ -47,8 +47,25 @@ album. Everything else counts as `off`. Nothing here can control a player. Reade
 
 `app/account.js` asks ListenBrainz (`src/listenbrainz.js`, free, only a name) or Spotify itself (`src/spotify.js`, needs
 Premium) every few seconds what the account is playing, on any device, and reports it to
-the `Player` like a second reader. The one that plays is shown, and the account when both do. A login from
+the `Player` like a second reader. A login from
 the page uses PKCE, so there is no secret; `spindle connect-spotify` saves one login for the app and the website; `spotify.json` keeps the login, readable by this user only.
+
+`Player` chooses between the two. What plays goes before what is paused, and when nothing plays the song heard
+last is shown, paused or not. When both play, a Spotify login is shown before this computer. ListenBrainz is late
+and does not notice a pause, so it is believed less:
+
+- A song it repeats, up to ten minutes after this computer played it, is ignored.
+- Spotify on this computer goes before it.
+- It goes before another player on this computer only with a Spotify song that began after that player did, which
+  proves that it is not one left over from a pause.
+
+A song that does not play is drawn without a time or a progress line. The JSON still has its `progress_ms`.
+
+With a user token of ListenBrainz, `app/diary.js` also sends what this computer's music players play there: what is on
+now, and each song once it was heard for half its length or 4 minutes. Spotify is left out, since ListenBrainz follows
+it itself, and so are browsers. Songs that cannot be sent wait in `diary.json`. Each song carries a mark of this
+computer, so that `app/account.js` knows it when ListenBrainz tells of it, and keeps showing the reader's version, which has a position.
+ListenBrainz has room for one song that is on, so while Spotify plays elsewhere the diary leaves that place to it.
 
 ## Ears
 
@@ -67,8 +84,8 @@ The app serves `http://127.0.0.1:7833`, for this computer only. Requests whose `
 |---|---|
 | `GET /api/spotify`, `/api/now-playing`, `/api/themes`, `/api/health` | As on the website, for whatever is playing here |
 | `GET /api/listen` | Server-sent events: `now` (as `/api/now-playing`), `sound` (16 numbers, 0 to 100), `desk` (list of desktop widgets), `bye` when the app stops. Pages ask for a WebSocket at the same address, through `public/listen.js`: a browser allows only six ordinary connections at once. Each message is `[name, value]` |
-| `GET /api/app` | `{version, platform, player, desk, ears, share: {on, id, address}, account: {on, id, listenbrainz, redirect, problem}}` |
-| `POST /api/account` | `{id}`, a Spotify Client ID, starts a login and answers with the `address` to go to; Spotify comes back to `/callback`. `{listenbrainz}`, a name there, follows that instead. `{on: false}` disconnects, and deletes the songs that account told about |
+| `GET /api/app` | `{version, platform, player, desk, ears, share: {on, id, address}, account: {on, id, listenbrainz, writes, redirect, problem}}` |
+| `POST /api/account` | `{id}`, a Spotify Client ID, starts a login and answers with the `address` to go to; Spotify comes back to `/callback`. `{listenbrainz}`, a name there, follows that instead. `{token}`, a user token there, also writes this computer's songs into it; an empty one ends that. `{on: false}` disconnects, and deletes the songs that account told about |
 | `GET /api/desk` | The desktop widgets: `[{id, look, x, y, scale, front}]`. `look` is an address query such as `theme=dynamic&mode=dark` |
 | `POST /api/desk` | `{look}` adds one, `{id, ...changes}` changes one, `{id, gone: true}` removes one. Answers with the list |
 | `POST /api/share` | `{"on": true}` or `{"on": false}` |

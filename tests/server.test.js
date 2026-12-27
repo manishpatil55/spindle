@@ -71,18 +71,20 @@ test('keeps the desktop widgets', async () => {
   assert.deepEqual(files.load('desk.json', []), [moved]);
   assert.deepEqual(JSON.parse((await post('/api/desk', { id: one.id, gone: true })).text), []);
 });
+/** Waits for something to come true, at most 5 seconds. A busy computer takes longer than a quiet one. */
+async function until(ready) { for (let i = 0; i < 250 && !ready(); i++) await new Promise((done) => setTimeout(done, 20)); }
 test('tells listeners about changes and sound', async () => {
   const got = [];
   const req = request(`${home}/api/listen`, (res) => res.on('data', (part) => got.push(String(part))));
   req.on('error', () => {});
   req.end();
-  await new Promise((done) => setTimeout(done, 80));
+  await until(() => /event: now/.test(got.join('')) && /event: desk/.test(got.join('')));
   assert.match(got.join(''), /event: now\ndata: \{.*Night Bus/);
   assert.match(got.join(''), /event: desk\ndata: \[/);
   assert.equal((await post('/api/sound', { bands: Array(16).fill(0.5) })).status, 204);
   assert.equal((await post('/api/sound', { bands: 'loud' })).status, 400);
   player.take(JSON.stringify({ state: 'paused', title: 'Second', artist: 'B', app: 'spotify', progress_ms: 0, duration_ms: 1 }));
-  await new Promise((done) => setTimeout(done, 80));
+  await until(() => /event: now\ndata: \{.*Second/.test(got.join('')));
   assert.match(got.join(''), /event: sound\ndata: \[50,50/);
   assert.match(got.join(''), /event: now\ndata: \{.*Second/);
   req.destroy();
@@ -96,7 +98,7 @@ test('many widgets can listen at once, each over a connection of its own', async
   assert.deepEqual(pages[23].got.map(([kind]) => kind), ['desk', 'now']);
   const long = 'Ж'.repeat(400); // longer than the shortest kind of message
   player.take(JSON.stringify({ state: 'playing', title: long, artist: 'B', app: 'spotify', duration_ms: 1 }));
-  await new Promise((done) => setTimeout(done, 80));
+  await until(() => pages.every((page) => page.got.at(-1)[1].title === long));
   for (const page of pages) assert.equal(page.got.at(-1)[1].title, long);
   await Promise.all(pages.map((page) => new Promise((done) => { page.onclose = ({ wasClean }) => done(assert.ok(wasClean)); page.close(); })));
 });

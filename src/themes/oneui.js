@@ -20,11 +20,11 @@ export default {
     return art + fades
       + s.cover(LEFT, 24, WIDE, 8)
       + s.text(s.title, 'strong', 18, 150, 308, { room: WIDE, fill: c.ink, anchor: 'middle' }) + s.text(s.artist, 'system', 14, 150, 329, { room: WIDE, fill: c.soft, anchor: 'middle' })
-      + `<g transform="translate(0 ${MID})"><rect x="${LEFT}" y="-1.500" width="${WIDE}" height="3" rx="1.500" fill="${c.ink}" fill-opacity=".3"/>`
-      + (whole ? heard : s.resting ? '' : s.reveal(LEFT, -26, WIDE, 28, heard) + `<g transform="translate(${LEFT})"><g ${s.along((share) => `transform:translateX(${n(WIDE * share)}px)`)}><circle r="6.500" fill="${c.ink}"/><circle r="3.500" fill="${s.c.pop}"/></g></g>`) + '</g>'
+      + (s.resting ? '' : `<g transform="translate(0 ${MID})"><rect x="${LEFT}" y="-1.500" width="${WIDE}" height="3" rx="1.500" fill="${c.ink}" fill-opacity=".3"/>`
+      + (whole ? heard : s.reveal(LEFT, -26, WIDE, 28, heard) + `<g transform="translate(${LEFT})"><g ${s.along((share) => `transform:translateX(${n(WIDE * share)}px)`)}><circle r="6.500" fill="${c.ink}"/><circle r="3.500" fill="${s.c.pop}"/></g></g>`) + '</g>')
       + s.logo(138, MID + 18, 24, c.ink)
       + (s.playing
         ? s.clock('system', 12, LEFT, MID + 26, { fill: c.soft }) + s.text(s.total, 'system', 12, LEFT + WIDE, MID + 26, { fill: c.soft, anchor: 'end' })
-        : s.text(s.brief, 'system', 12, LEFT, MID + 26, { room: 100, fill: c.soft }) + (s.resting ? '' : s.text(s.total, 'system', 12, LEFT + WIDE, MID + 26, { fill: c.soft, anchor: 'end' })));
+        : s.text(s.brief, 'system', 12, LEFT, MID + 26, { room: 100, fill: c.soft }));
   },
 };

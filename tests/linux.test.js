@@ -44,7 +44,9 @@ test('reads players from playerctl', () => {
 test('prefers what is playing, then what was shown before', () => {
   const [spotify, vlc] = [player(), player({ name: 'vlc', app: 'vlc' })];
   assert.equal(pick([{ ...spotify, state: 'paused' }, vlc], 'spotify').name, 'vlc');
-  assert.equal(pick([spotify, vlc], 'vlc').name, 'vlc');
+  assert.equal(pick([vlc, player({ name: 'tidal', app: 'tidal' })], 'tidal').name, 'tidal');
+  assert.equal(pick([vlc, spotify], 'vlc').name, 'spotify'); // both play
+  assert.equal(pick([{ ...spotify, state: 'paused' }, { ...vlc, state: 'paused' }], 'vlc').name, 'vlc');
   assert.equal(pick([{ ...spotify, title: '' }]), null);
   assert.equal(pick([{ ...spotify, state: 'paused' }, player({ name: 'firefox', app: 'firefox', album: '' })]).name, 'spotify'); // a video plays
 });

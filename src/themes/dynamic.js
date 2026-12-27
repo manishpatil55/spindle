@@ -13,7 +13,7 @@ export default {
   draw(s) {
     const { c, art } = glow(s, { round: 28, left: 0, below: 0, all: 0, middle: 0.25, rim: false }), dark = s.on(c.line);
     const says = s.playing ? 'Playing' : s.brief, chip = says ? s.wide(says, 'title', 12) + (s.playing ? 32 : 20) : 0, from = WIDE - PAD - chip;
-    const timed = s.length && !s.resting, now = timed ? s.clockWidth('android', 12) + 12 : 0, total = timed ? s.wide(s.total, 'android', 12) + 12 : 0;
+    const timed = s.length, now = timed ? s.clockWidth('android', 12) + 12 : 0, total = timed ? s.wide(s.total, 'android', 12) + 12 : 0;
     const room = WIDE - PAD * 3 - COVER;
     return art
       + s.logo(PAD, PAD, 24, c.ink)
@@ -22,6 +22,7 @@ export default {
       + s.cover(WIDE - PAD - COVER, HIGH - 48 - PAD - COVER + 4, COVER, 8)
       + `<g class="enter">${s.text(s.title, 'title', 16, PAD, 95, { room, fill: c.ink })}${s.text(s.artist, 'android', 14, PAD, 115, { room, fill: c.soft })}</g>`
       + squiggle(s, { x: PAD + now, y: ROW, wide: WIDE - PAD * 2 - now - total, colour: c.ink })
-      + (timed ? s.clock('android', 12, PAD, ROW + 4.2, { fill: c.ink }) + s.text(s.total, 'android', 12, WIDE - PAD, ROW + 4.2, { fill: c.ink, anchor: 'end' }) : '');
+      + (timed ? s.clock('android', 12, PAD, ROW + 4.2, { fill: c.ink }) + s.text(s.total, 'android', 12, WIDE - PAD, ROW + 4.2, { fill: c.ink, anchor: 'end' })
+        : s.resting && s.album !== s.title ? s.text(s.album, 'android', 12, PAD, ROW + 4.2, { room: WIDE - PAD * 2, fill: c.soft }) : '');
   },
 };

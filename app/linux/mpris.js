@@ -50,9 +50,9 @@ function plain(value) {
   return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, plain(inner)]));
 }
 
-/** The music player to show: one that is playing, else a paused one, and rather the one shown before. */
+/** The music player to show: one that is playing, and Spotify if several are, else a paused one, and rather the one shown before. */
 export function pick(players, before) {
-  const rank = (p) => (p.state === 'playing' ? 2 : 0) + (p.name === before ? 1 : 0);
+  const rank = (p) => (p.state === 'playing' ? 4 + 2 * /spotify/i.test(p.app) : 0) + (p.name === before ? 1 : 0);
   return players.filter((p) => p.state !== 'off' && p.title && isMusic(p)).sort((a, b) => rank(b) - rank(a))[0] || null;
 }
 
