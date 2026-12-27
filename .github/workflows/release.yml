@@ -75,7 +75,8 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --title "Spindle ${GITHUB_REF_NAME#v}"
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --notes "How to install or update: https://github.com/$GITHUB_REPOSITORY#install" --title "Spindle ${GITHUB_REF_NAME#v}"
       # For a pull request to microsoft/winget-pkgs.
       - run: node app/windows/winget.js "${GITHUB_REF_NAME#v}" dist/spindle.exe winget
       - uses: actions/upload-artifact@v7

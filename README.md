@@ -15,19 +15,6 @@ Every moving part means something. The needle crosses the record in exactly the 
 
 ## Install
 
-The first release is not out yet, so for now run Spindle from its code. You need [Node](https://nodejs.org) 22 or later, and on a Mac also Apple's command line tools (`xcode-select --install`).
-
-```bash
-git clone https://github.com/manishpatil55/spindle.git
-cd spindle
-npm install
-node app/cli.js
-```
-
-Where this page says `spindle`, type `node app/cli.js` in that folder.
-
-Once the first release is out, these will do it:
-
 **Mac**
 
 ```bash
@@ -46,7 +33,7 @@ irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/ins
 brew install manishpatil55/tap/spindle && spindle
 ```
 
-Without Homebrew, take the single file from the [releases](https://github.com/manishpatil55/spindle/releases).
+Without Homebrew, take the single file from the [latest release](https://github.com/manishpatil55/spindle/releases/latest).
 
 Spindle opens a page with all the themes. Pick one, press **Put on desktop**, and drag it where you want it.
 
@@ -64,7 +51,7 @@ Music on your computer shows by itself, Spotify's app included. Only music does:
 
 ## Update
 
-From the code: `git pull`, then `npm install`. After the first release: `brew upgrade spindle` on a Mac. `spindle update` on Windows, or with the single file on Linux. Then run `spindle` again.
+`brew upgrade spindle` on a Mac. `spindle update` on Windows, or with the single file on Linux. Then run `spindle` again.
 
 ## Themes
 

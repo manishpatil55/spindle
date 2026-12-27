@@ -1,0 +1,43 @@
+# Installs the published version on clean computers, with the commands from the README.
+# Run it by hand after a release: gh workflow run install
+name: install
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+env:
+  SPINDLE_QUIET: 1 # do not open a browser
+
+jobs:
+  homebrew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - if: runner.os == 'Linux'
+        run: echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+      - run: brew install manishpatil55/tap/spindle && spindle
+      - run: |
+          spindle version
+          curl -fsS http://127.0.0.1:7833/api/app
+          curl -fsS 'http://127.0.0.1:7833/api/spotify?theme=dynamic&demo=night-bus' | grep '<svg' > /dev/null
+          spindle stop
+      - run: brew test manishpatil55/tap/spindle
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - shell: powershell # 5.1, the one every Windows has
+        run: |
+          irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex
+          Start-Sleep -Seconds 8
+          spindle version
+          if ($LASTEXITCODE) { exit 1 }
+          (Invoke-WebRequest http://127.0.0.1:7833/api/app -UseBasicParsing).Content
+          spindle update
+          spindle stop

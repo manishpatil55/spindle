@@ -4,13 +4,10 @@ import { swap } from '/wash.js';
 
 const $ = (id) => document.getElementById(id);
 const EXAMPLES = ['night-bus', 'slow-elevator', 'tiger', 'salt-flats'], TURN = 9000, ASK = 15_000; // milliseconds
-// Until the first release, from its code. After it: `brew install manishpatil55/tap/spindle && spindle`,
-// and on Windows `irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex`.
-const CODE = 'git clone https://github.com/manishpatil55/spindle.git; cd spindle; npm install; node app/cli.js';
 const INSTALL = {
-  mac: [CODE, 'Needs Node 22 or later, and Apple\'s command line tools: xcode-select --install.'],
-  windows: [CODE, 'Paste it into PowerShell. Needs Git and Node 22 or later.'],
-  linux: [CODE, 'Needs Git, Node 22 or later, and playerctl or systemd, which most desktops have.'],
+  mac: ['brew install manishpatil55/tap/spindle && spindle', 'Update it any time with brew upgrade spindle.'],
+  windows: ['irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex', 'Paste it into PowerShell. Run it again to update, or use spindle update.'],
+  linux: ['brew install manishpatil55/tap/spindle && spindle', 'Needs playerctl or systemd, which most desktops have.'],
 };
 const form = $('options');
 const get = (address) => fetch(address).then((answer) => answer.json());
