@@ -24,6 +24,12 @@ brew install manishpatil55/tap/spindle && spindle
 **Windows**, in PowerShell
 
 ```powershell
+winget install ManishPatil.Spindle
+```
+
+Then open a new PowerShell and type `spindle`. Without winget, this installs and starts it:
+
+```powershell
 irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex
 ```
 
@@ -51,7 +57,7 @@ Music on your computer shows by itself, Spotify's app included. Only music does:
 
 ## Update
 
-`brew upgrade spindle` on a Mac. `spindle update` on Windows, or with the single file on Linux. Then run `spindle` again.
+`brew upgrade spindle` on a Mac. `winget upgrade ManishPatil.Spindle` on Windows. `spindle update` if you used the other Windows command, or the single file on Linux. Then run `spindle` again.
 
 ## Themes
 

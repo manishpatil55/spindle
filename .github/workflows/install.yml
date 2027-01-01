@@ -41,3 +41,25 @@ jobs:
           (Invoke-WebRequest http://127.0.0.1:7833/api/app -UseBasicParsing).Content
           spindle update
           spindle stop
+
+  winget:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue' # the update of winget works, but reports an error
+          Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
+          Repair-WinGetPackageManager -Latest -Force -AllUsers
+          winget --version
+          winget install ManishPatil.Spindle --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE) { echo "install: $LASTEXITCODE"; exit 1 }
+      # A new window finds the command.
+      - shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          spindle version
+          if ($LASTEXITCODE) { exit 1 }
+          spindle
+          (Invoke-WebRequest http://127.0.0.1:7833/api/app).Content
+          spindle stop

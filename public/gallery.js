@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const EXAMPLES = ['night-bus', 'slow-elevator', 'tiger', 'salt-flats'], TURN = 9000, ASK = 15_000; // milliseconds
 const INSTALL = {
   mac: ['brew install manishpatil55/tap/spindle && spindle', 'Update it any time with brew upgrade spindle.'],
-  windows: ['irm https://raw.githubusercontent.com/manishpatil55/spindle/main/app/windows/install.ps1 | iex', 'Paste it into PowerShell. Run it again to update, or use spindle update.'],
+  windows: ['winget install ManishPatil.Spindle', 'Then open a new PowerShell and type spindle. Update it any time with winget upgrade ManishPatil.Spindle.'],
   linux: ['brew install manishpatil55/tap/spindle && spindle', 'Needs playerctl or systemd, which most desktops have.'],
 };
 const form = $('options');
