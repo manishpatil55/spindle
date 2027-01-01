@@ -4,6 +4,7 @@
   "description": "Widgets that show what you're playing, from any player, on your desktop, your sites and your README.",
   "type": "module",
   "license": "Unlicense",
+  "repository": "github:manishpatil55/spindle",
   "private": true,
   "bin": {
     "spindle": "app/cli.js"

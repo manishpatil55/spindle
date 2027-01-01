@@ -171,6 +171,8 @@ npm run dev
 
 This opens the gallery with invented songs at http://127.0.0.1:5050. `npm test` runs the tests. [How it works](docs/how-it-works.md) explains the parts and how to draw a theme.
 
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 `npm run release -- patch` makes a new version: it tests, tags and pushes, GitHub builds the Windows and Linux files, and Homebrew gets the new formula. It needs a repository called `homebrew-tap`.
 
 ## Licence

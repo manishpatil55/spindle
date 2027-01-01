@@ -1,0 +1,9 @@
+name: An idea
+description: A new theme or an improvement
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
